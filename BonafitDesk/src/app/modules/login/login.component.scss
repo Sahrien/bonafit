@@ -45,6 +45,12 @@
   width: 100%;
   max-width: 24rem;
   padding: var(--bona-space-6) var(--bona-space-5);
+  border: 0;
+  border-radius: var(--bona-radius-lg);
+  // Translucent white sheet so the watermark reads through the card.
+  background: color-mix(in srgb, var(--bona-color-surface) 68%, transparent);
+  -webkit-backdrop-filter: blur(1.25rem);
+  backdrop-filter: blur(1.25rem);
 }
 
 .login__intro {
