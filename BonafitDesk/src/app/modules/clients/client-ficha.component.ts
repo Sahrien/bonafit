@@ -14,6 +14,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { filter, forkJoin, map, switchMap } from 'rxjs';
 import { BonaButtonComponent } from '../../components/bona-button/bona-button.component';
 import { BonaConfirm } from '../../components/bona-confirm/bona-confirm.service';
+import { BonaDialog } from '../../components/bona-dialog/bona-dialog.service';
 import { BonaFieldDefinition } from '../../components/bona-field/bona-field.definition';
 import { BonaFormComponent, BonaFormValue } from '../../components/bona-form/bona-form.component';
 import {
@@ -39,6 +40,7 @@ import { ServicesApiService } from '../../services/services-api.service';
 import { fromDatetimeLocalValue, toDatetimeLocalValue } from '../calendar/calendar-datetime';
 import { injectI18n } from '../../core/i18n/inject-i18n';
 import { LanguageService } from '../../core/i18n/language.service';
+import { ClientUserDialogComponent } from './client-user-dialog.component';
 
 const NEW_CLIENT_ID = 'new';
 
@@ -94,6 +96,7 @@ export class ClientFichaComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly confirm = inject(BonaConfirm);
+  private readonly dialog = inject(BonaDialog);
   private readonly toast = inject(BonaToast);
   private readonly destroyRef = inject(DestroyRef);
   private readonly language = inject(LanguageService);
@@ -104,9 +107,10 @@ export class ClientFichaComponent {
     return this.i18n();
   }
   readonly formValue = signal<BonaFormValue>({ ...EMPTY_FORM });
+  readonly client = signal<ClientDto | null>(null);
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly temporaryPassword = signal('');
+  readonly creatingUser = signal(false);
   readonly bonoFormOpen = signal(false);
   readonly assignFormOpen = signal(false);
   readonly couponFormOpen = signal(false);
@@ -136,6 +140,10 @@ export class ClientFichaComponent {
   readonly title = computed(() =>
     this.isNew() ? this.literals.fichaNewTitle : this.literals.fichaTitle,
   );
+  readonly canCreateUser = computed(() => {
+    const client = this.client();
+    return !this.isNew() && client !== null && !client.hasUser;
+  });
 
   readonly fields = computed<BonaFieldDefinition[]>(() => [
     { key: 'firstName', label: this.literals.firstName, type: 'text', required: true },
@@ -407,10 +415,9 @@ export class ClientFichaComponent {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (client) => {
         this.saving.set(false);
+        this.client.set(client);
         if (this.isNew()) {
-          void this.router.navigate(['/admin/clients', client.id], {
-            state: { temporaryPassword: client.temporaryPassword ?? '' },
-          });
+          void this.router.navigate(['/admin/clients', client.id]);
           return;
         }
         this.formValue.set(this.toFormValue(client));
@@ -421,6 +428,30 @@ export class ClientFichaComponent {
         this.toast.error(this.literals.errorSave);
       },
     });
+  }
+
+  onCreateUser(): void {
+    if (!this.canCreateUser() || this.creatingUser()) {
+      return;
+    }
+    this.creatingUser.set(true);
+    this.clientsApi
+      .createClientUser(this.clientId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (user) => {
+          this.creatingUser.set(false);
+          this.client.update((client) => (client ? { ...client, hasUser: true } : client));
+          this.dialog.open(ClientUserDialogComponent, { data: user });
+        },
+        error: (error) => {
+          this.creatingUser.set(false);
+          if (error instanceof ApiBusinessError && error.code === 'client.userExists') {
+            this.client.update((client) => (client ? { ...client, hasUser: true } : client));
+          }
+          this.toast.error(this.createUserErrorMessage(error));
+        },
+      });
   }
 
   onDelete(): void {
@@ -735,17 +766,12 @@ export class ClientFichaComponent {
     this.couponForm.set({ ...EMPTY_COUPON });
     if (!id || id === NEW_CLIENT_ID) {
       this.formValue.set({ ...EMPTY_FORM });
+      this.client.set(null);
       this.clientBonos.set([]);
       this.coupons.set([]);
-      this.temporaryPassword.set('');
       this.loading.set(false);
       return;
     }
-    const createdPassword =
-      typeof history.state?.['temporaryPassword'] === 'string'
-        ? String(history.state['temporaryPassword'])
-        : '';
-    this.temporaryPassword.set(createdPassword);
     forkJoin({
       client: this.clientsApi.getClient(id),
       clientBonos: this.clientsApi.getClientBonos(id),
@@ -756,6 +782,7 @@ export class ClientFichaComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ client, clientBonos, coupons, bonos, services }) => {
+          this.client.set(client);
           this.formValue.set(this.toFormValue(client));
           this.clientBonos.set(clientBonos);
           this.coupons.set(coupons);
@@ -896,6 +923,18 @@ export class ClientFichaComponent {
       }
     }
     return this.literals.assignError;
+  }
+
+  private createUserErrorMessage(error: unknown): string {
+    if (error instanceof ApiBusinessError) {
+      if (error.code === 'client.userExists') {
+        return this.literals.errorUserExists;
+      }
+      if (error.code === 'client.emailTaken') {
+        return this.literals.errorUserEmailTaken;
+      }
+    }
+    return this.literals.errorCreateUser;
   }
 
   private toAssignPayload(value: BonaFormValue): ContractBonoDto | null {

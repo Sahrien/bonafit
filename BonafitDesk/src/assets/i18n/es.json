@@ -427,8 +427,17 @@
     "confirmDeleteTitle": "Eliminar cliente",
     "confirmDeleteMessage": "Se eliminará este cliente y no se puede deshacer.",
     "deleted": "Cliente eliminado.",
-    "temporaryPassword": "Contraseña temporal",
-    "temporaryPasswordHint": "Entrégasela al cliente. Solo se muestra ahora."
+    "createUser": "Crear usuario",
+    "userDialogTitle": "Acceso al portal",
+    "userDialogHint": "Comparte estos datos con el cliente. La contraseña es temporal y solo se muestra ahora.",
+    "userPassword": "Contraseña temporal",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "copyPassword": "Copiar contraseña",
+    "copied": "Contraseña copiada.",
+    "errorCreateUser": "No se ha podido crear el usuario.",
+    "errorUserExists": "Este cliente ya tiene un usuario.",
+    "errorUserEmailTaken": "Ya existe una cuenta con este email."
   },
   "coupons": {
     "title": "Cupones",

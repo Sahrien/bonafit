@@ -69,7 +69,18 @@ class ClientOut(BaseModel):
     sex: ClientSex | None = None
     notes: str = ""
     instantConfirm: bool = False
-    temporaryPassword: str | None = None
+    hasUser: bool = False
+
+
+class ClientUserOut(BaseModel):
+    model_config = camel_config()
+    id: str
+    clientId: str
+    email: EmailStr
+    displayName: str
+    role: UserRole
+    mustChangePassword: bool = True
+    temporaryPassword: str
 
 
 class ClientWrite(BaseModel):

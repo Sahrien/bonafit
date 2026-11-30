@@ -1,13 +1,14 @@
 <app-bona-page [title]="title()" [loading]="loading()">
-  @if (temporaryPassword()) {
-    <p class="page-success" role="status">
-      {{ literals.temporaryPassword }}: {{ temporaryPassword() }}.
-      {{ literals.temporaryPasswordHint }}
-    </p>
-  }
-
   <section class="page-section page-section--save">
-    <h2>{{ literals.detailsTitle }}</h2>
+    <header class="page-section__header">
+      <h2>{{ literals.detailsTitle }}</h2>
+      @if (canCreateUser()) {
+        <app-bona-button
+          [text]="literals.createUser"
+          [disabled]="creatingUser()"
+          (action)="onCreateUser()" />
+      }
+    </header>
     <app-bona-form
       [fields]="fields()"
       [value]="formValue()"

@@ -35,6 +35,7 @@ from app.schemas import (
     ClientEvolutionOut,
     ClientEvolutionPhotoOut,
     ClientOut,
+    ClientUserOut,
     FormAnswerOut,
     FormAssignmentOut,
     FormOut,
@@ -76,7 +77,6 @@ def client_out(
     row: Client,
     *,
     hide_notes: bool = False,
-    temporary_password: str | None = None,
 ) -> ClientOut:
     return ClientOut(
         id=row.id,
@@ -88,6 +88,18 @@ def client_out(
         sex=row.sex,  # type: ignore[arg-type]
         notes="" if hide_notes else row.notes,
         instantConfirm=row.instant_confirm,
+        hasUser=row.user is not None,
+    )
+
+
+def client_user_out(user: User, temporary_password: str) -> ClientUserOut:
+    return ClientUserOut(
+        id=user.id,
+        clientId=user.client_id or "",
+        email=user.email,
+        displayName=user.display_name,
+        role=user.role,
+        mustChangePassword=user.must_change_password,
         temporaryPassword=temporary_password,
     )
 

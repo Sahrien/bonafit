@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import SessionFactory
@@ -18,12 +19,13 @@ from app.schemas import (
     ClientCouponOut,
     ClientCouponWrite,
     ClientOut,
+    ClientUserOut,
     ClientWrite,
     ContractBono,
     SessionBalanceOut,
 )
 from app.security import Security
-from app.serializers import client_bono_out, client_coupon_out, client_out
+from app.serializers import client_bono_out, client_coupon_out, client_out, client_user_out
 
 
 class ClientService:
@@ -46,7 +48,11 @@ class ClientService:
                     return []
                 client = _client_or_404(db, user.client_id)
                 return [client_out(client, hide_notes=True)]
-            rows = db.scalars(select(Client).order_by(Client.last_name, Client.first_name)).all()
+            rows = db.scalars(
+                select(Client)
+                .options(selectinload(Client.user))
+                .order_by(Client.last_name, Client.first_name)
+            ).all()
             return [client_out(row) for row in rows]
 
     def get_client(self, client_id: str, user: CurrentUser) -> ClientOut:
@@ -103,19 +109,35 @@ class ClientService:
             )
             db.add(client)
             db.flush()
+            return client_out(client)
+
+    def create_client_user(self, client_id: str) -> ClientUserOut:
+        with self._session_factory() as db:
+            # Lock the client row so two concurrent requests cannot both create an account.
+            client = db.get(Client, client_id, with_for_update=True)
+            if client is None:
+                raise NotFoundError("client", client_id)
+            if db.scalar(select(User.id).where(User.client_id == client.id)) is not None:
+                raise BusinessError("client.userExists")
+            email = client.email.lower()
+            if db.scalar(select(User.id).where(User.email == email)) is not None:
+                raise BusinessError("client.emailTaken")
             password = self._emailer.generate_password()
             display = f"{client.first_name} {client.last_name}".strip()
-            db.add(
-                User(
-                    email=email,
-                    password_hash=self._security.hash_password(password),
-                    display_name=display,
-                    role=UserRole.CLIENT,
-                    client_id=client.id,
-                    must_change_password=True,
-                )
+            account = User(
+                email=email,
+                password_hash=self._security.hash_password(password),
+                display_name=display,
+                role=UserRole.CLIENT,
+                client_id=client.id,
+                must_change_password=True,
             )
-            return client_out(client, temporary_password=password)
+            db.add(account)
+            try:
+                db.flush()
+            except IntegrityError as exc:
+                raise BusinessError("client.userExists") from exc
+            return client_user_out(account, password)
 
     def update_client(self, client_id: str, payload: ClientWrite, user: CurrentUser) -> ClientOut:
         with self._session_factory() as db:

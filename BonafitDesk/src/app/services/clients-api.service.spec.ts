@@ -45,12 +45,32 @@ describe('ClientsApiService', () => {
       notes: '',
       instantConfirm: false,
     };
-    const created = { ...payload, id: 'client-9', temporaryPassword: 'TempPass1' };
+    const created = { ...payload, id: 'client-9', hasUser: false };
     const pending = firstValueFrom(api.createClient(payload));
     const req = http.expectOne({ method: 'POST', url: apiUrl(API_PATHS.clients) });
     expect(req.request.body).toEqual(payload);
     req.flush(created);
     expect(await pending).toEqual(created);
+  });
+
+  it('POST /clients/:id/user', async () => {
+    const user = {
+      id: 'user-c',
+      clientId: 'client-1',
+      email: 'marina.lopez@example.com',
+      displayName: 'Marina Lopez',
+      role: 'client' as const,
+      mustChangePassword: true,
+      temporaryPassword: 'TempPass1',
+    };
+    const pending = firstValueFrom(api.createClientUser('client-1'));
+    const req = http.expectOne({
+      method: 'POST',
+      url: apiUrl(API_PATHS.clients, 'client-1', 'user'),
+    });
+    expect(req.request.body).toEqual({});
+    req.flush(user);
+    expect(await pending).toEqual(user);
   });
 
   it('PUT /clients/:id', async () => {

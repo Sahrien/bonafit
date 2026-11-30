@@ -2,10 +2,12 @@ from datetime import date
 
 import pytest
 from pydantic import ValidationError
+from sqlalchemy import select
 
 from app.database import Database
 from app.errors import BusinessError, ForbiddenError, NotFoundError
-from app.models import Appointment, Bono
+from app.models import Appointment, Bono, User
+from app.roles import UserRole
 from app.schemas import (
     ClientBonoPatch,
     ClientCouponBulkWrite,
@@ -57,12 +59,60 @@ def test_get_client_forbidden_for_other_client(client_service: ClientService, db
 def test_create_client(client_service: ClientService) -> None:
     created = client_service.create_client(_write())
     assert created.email == "ana@example.com"
-    assert created.temporaryPassword == "temp-pass-12"
+    assert created.hasUser is False
+
+
+def test_create_client_does_not_create_user(client_service: ClientService, db: Database) -> None:
+    created = client_service.create_client(_write())
+    with db.session() as session:
+        assert session.scalar(select(User).where(User.client_id == created.id)) is None
 
 
 def test_create_client_allows_empty_phone(client_service: ClientService) -> None:
     created = client_service.create_client(_write(phone=""))
     assert created.phone == ""
+
+
+def test_create_client_user(client_service: ClientService, db: Database) -> None:
+    add_client(db)
+    created = client_service.create_client_user("client-1")
+    assert created.id
+    assert created.clientId == "client-1"
+    assert created.email == "marina.lopez@example.com"
+    assert created.displayName == "Marina Lopez"
+    assert created.role is UserRole.CLIENT
+    assert created.mustChangePassword is True
+    assert created.temporaryPassword == "temp-pass-12"
+    with db.session() as session:
+        account = session.scalar(select(User).where(User.client_id == "client-1"))
+        assert account is not None
+        assert account.must_change_password is True
+    assert client_service.get_client("client-1", admin_user()).hasUser is True
+
+
+def test_create_client_user_rejects_second_account(
+    client_service: ClientService, db: Database, password_hash: str
+) -> None:
+    add_client(db)
+    add_user(db, password_hash)
+    with pytest.raises(BusinessError) as exc:
+        client_service.create_client_user("client-1")
+    assert exc.value.code == "client.userExists"
+
+
+def test_create_client_user_rejects_taken_email(
+    client_service: ClientService, db: Database, password_hash: str
+) -> None:
+    add_client(db)
+    add_user(db, password_hash, client_id=None)
+    with pytest.raises(BusinessError) as exc:
+        client_service.create_client_user("client-1")
+    assert exc.value.code == "client.emailTaken"
+
+
+def test_create_client_user_requires_client(client_service: ClientService) -> None:
+    with pytest.raises(NotFoundError):
+        client_service.create_client_user("missing")
 
 
 def test_create_client_rejects_taken_email(client_service: ClientService, db: Database) -> None:

@@ -427,8 +427,17 @@
     "confirmDeleteTitle": "Delete client",
     "confirmDeleteMessage": "This client will be deleted and cannot be undone.",
     "deleted": "Client deleted.",
-    "temporaryPassword": "Temporary password",
-    "temporaryPasswordHint": "Give this to the client. It is shown only now."
+    "createUser": "Create user",
+    "userDialogTitle": "Portal access",
+    "userDialogHint": "Share these details with the client. The password is temporary and shown only now.",
+    "userPassword": "Temporary password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "copyPassword": "Copy password",
+    "copied": "Password copied.",
+    "errorCreateUser": "The user could not be created.",
+    "errorUserExists": "This client already has a user.",
+    "errorUserEmailTaken": "An account already exists with this email."
   },
   "coupons": {
     "title": "Coupons",

@@ -10,7 +10,7 @@ export interface ClientDto {
   sex: ClientSex | null;
   notes: string;
   instantConfirm: boolean;
-  temporaryPassword?: string | null;
+  hasUser: boolean;
 }
 
-export type ClientWriteDto = Omit<ClientDto, 'id' | 'temporaryPassword'>;
+export type ClientWriteDto = Omit<ClientDto, 'id' | 'hasUser'>;

@@ -1,0 +1,36 @@
+<app-bona-dialog-layout [title]="literals.userDialogTitle">
+  <p class="client-user-dialog__hint">{{ literals.userDialogHint }}</p>
+
+  <dl class="client-user-dialog__details">
+    <div class="client-user-dialog__row">
+      <dt>{{ literals.firstName }}</dt>
+      <dd>{{ data.displayName }}</dd>
+    </div>
+    <div class="client-user-dialog__row">
+      <dt>{{ literals.email }}</dt>
+      <dd>{{ data.email }}</dd>
+    </div>
+    <div class="client-user-dialog__row">
+      <dt>{{ literals.userPassword }}</dt>
+      <dd class="client-user-dialog__password">
+        <code class="client-user-dialog__secret">{{
+          passwordVisible() ? data.temporaryPassword : passwordMask()
+        }}</code>
+        <app-bona-icon-button
+          [icon]="passwordVisible() ? 'visibility_off' : 'visibility'"
+          [label]="passwordVisible() ? literals.hidePassword : literals.showPassword"
+          (action)="onTogglePassword()" />
+        <app-bona-icon-button
+          [icon]="copied() ? 'check' : 'content_copy'"
+          [label]="literals.copyPassword"
+          (action)="onCopyPassword()" />
+      </dd>
+    </div>
+  </dl>
+
+  <p class="client-user-dialog__status" role="status">{{ copied() ? literals.copied : '' }}</p>
+
+  <div bonaDialogActions>
+    <app-bona-button [text]="literals.close" (action)="onClose()" />
+  </div>
+</app-bona-dialog-layout>

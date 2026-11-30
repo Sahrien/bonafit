@@ -14,6 +14,7 @@ import {
   MOCK_TRAINERS,
 } from '../../testing/fixtures';
 import { BonaToast } from '../../components/bona-toast/bona-toast.service';
+import { BonaDialog } from '../../components/bona-dialog/bona-dialog.service';
 import { provideBonaFeedbackTesting } from '../../testing/bona-feedback';
 import { clickGridMenuAction } from '../../testing/grid-menu';
 import { CalendarApiService } from '../../services/calendar-api.service';
@@ -28,6 +29,7 @@ describe('ClientFichaComponent', () => {
   let servicesApi: jasmine.SpyObj<ServicesApiService>;
   let calendarApi: jasmine.SpyObj<CalendarApiService>;
   let toast: jasmine.SpyObj<BonaToast>;
+  let dialog: jasmine.SpyObj<BonaDialog>;
 
   async function openHistory(
     harness: RouterTestingHarness,
@@ -45,6 +47,7 @@ describe('ClientFichaComponent', () => {
     clientsApi = jasmine.createSpyObj('ClientsApiService', [
       'getClient',
       'createClient',
+      'createClientUser',
       'updateClient',
       'deleteClient',
       'getClientBonos',
@@ -60,6 +63,7 @@ describe('ClientFichaComponent', () => {
       'getAppointments',
       'updateAppointment',
     ]);
+    dialog = jasmine.createSpyObj<BonaDialog>('BonaDialog', ['open']);
     clientsApi.getClient.and.callFake((id: string) =>
       of(MOCK_CLIENTS.find((client) => client.id === id) ?? MOCK_CLIENTS[0]),
     );
@@ -111,6 +115,7 @@ describe('ClientFichaComponent', () => {
         { provide: ClientsApiService, useValue: clientsApi },
         { provide: ServicesApiService, useValue: servicesApi },
         { provide: CalendarApiService, useValue: calendarApi },
+        { provide: BonaDialog, useValue: dialog },
         ...feedback.providers,
       ],
     }).compileComponents();
@@ -168,8 +173,9 @@ describe('ClientFichaComponent', () => {
     expect(text).toContain('Entrenamiento personal');
     expect(text).toContain('pack-10');
     expect(text).toContain(CLIENTS_LITERALS.assignBono);
-    const assignedHeader = harness.routeNativeElement?.querySelectorAll('.page-section__header')[0];
-    expect(assignedHeader?.querySelector('h2')?.textContent?.trim()).toBe('Bonos');
+    const assignedHeader = Array.from(
+      harness.routeNativeElement?.querySelectorAll('.page-section__header') ?? [],
+    ).find((header) => header.querySelector('h2')?.textContent?.trim() === CLIENTS_LITERALS.assignedTitle);
     expect(assignedHeader?.textContent).toContain(CLIENTS_LITERALS.assignBono);
   });
 
@@ -391,6 +397,57 @@ describe('ClientFichaComponent', () => {
     expect(toast.error).toHaveBeenCalledWith(CLIENTS_LITERALS.errorEmail);
   });
 
+  it('offers creating a portal user when the client has none', async () => {
+    clientsApi.getClient.and.returnValue(of({ ...MOCK_CLIENTS[0], hasUser: false }));
+    const user = {
+      id: 'user-c',
+      clientId: 'client-1',
+      email: 'marina.lopez@example.com',
+      displayName: 'Marina Lopez',
+      role: 'client' as const,
+      mustChangePassword: true,
+      temporaryPassword: 'TempPass1',
+    };
+    clientsApi.createClientUser.and.returnValue(of(user));
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    const header = harness.routeNativeElement?.querySelector('.page-section__header');
+    expect(header?.textContent).toContain(CLIENTS_LITERALS.createUser);
+
+    component.onCreateUser();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(clientsApi.createClientUser).toHaveBeenCalledWith('client-1');
+    expect(dialog.open).toHaveBeenCalled();
+    expect(component.canCreateUser()).toBeFalse();
+  });
+
+  it('hides the portal user action when the client already has an account', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    const header = harness.routeNativeElement?.querySelector('.page-section__header');
+    expect(header?.textContent).not.toContain(CLIENTS_LITERALS.createUser);
+  });
+
+  it('refreshes the account state when the user already exists', async () => {
+    clientsApi.getClient.and.returnValue(of({ ...MOCK_CLIENTS[0], hasUser: false }));
+    clientsApi.createClientUser.and.returnValue(
+      throwError(() => new ApiBusinessError('client.userExists')),
+    );
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onCreateUser();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(toast.error).toHaveBeenCalledWith(CLIENTS_LITERALS.errorUserExists);
+    expect(component.canCreateUser()).toBeFalse();
+  });
+
   it('keeps the session history collapsed until asked', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
@@ -404,7 +461,6 @@ describe('ClientFichaComponent', () => {
     expect(text).not.toContain('Alex Martin');
     expect(text).not.toContain('Buena sesión de fuerza.');
   });
-
   it('lists the session history for the client', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);

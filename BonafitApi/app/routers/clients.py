@@ -8,6 +8,7 @@ from app.schemas import (
     ClientCouponOut,
     ClientCouponWrite,
     ClientOut,
+    ClientUserOut,
     ClientWrite,
     ContractBono,
     SessionBalanceOut,
@@ -62,6 +63,18 @@ def create_client(
 ) -> ClientOut:
     auth_service.require_admin(authorization)
     return client_service.create_client(payload)
+
+
+@router.post("/clients/{client_id}/user", response_model=ClientUserOut)
+@inject
+def create_client_user(
+    client_id: str,
+    client_service: ClientSvc,
+    auth_service: AuthSvc,
+    authorization: AuthorizationHeader = None,
+) -> ClientUserOut:
+    auth_service.require_admin(authorization)
+    return client_service.create_client_user(client_id)
 
 
 @router.put("/clients/{client_id}", response_model=ClientOut)

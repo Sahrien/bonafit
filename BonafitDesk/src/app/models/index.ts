@@ -5,6 +5,7 @@ export type {
   ClientEvolutionPhotoDto,
   ClientEvolutionWriteDto,
 } from './client-evolution.dto';
+export type { ClientUserDto } from './client-user.dto';
 export type { ServiceDto, ServiceWriteDto } from './service.dto';
 export type { BonoDto, BonoWriteDto } from './bono.dto';
 export type {

@@ -11,6 +11,7 @@ import {
   ClientCouponWriteDto,
 } from '../models/client-coupon.dto';
 import { ClientDto, ClientWriteDto } from '../models/client.dto';
+import { ClientUserDto } from '../models/client-user.dto';
 
 @Injectable({ providedIn: 'root' })
 export class ClientsApiService implements ClientsApi {
@@ -26,6 +27,10 @@ export class ClientsApiService implements ClientsApi {
 
   createClient(payload: ClientWriteDto): Observable<ClientDto> {
     return this.http.post<ClientDto>(apiUrl(API_PATHS.clients), payload);
+  }
+
+  createClientUser(clientId: string): Observable<ClientUserDto> {
+    return this.http.post<ClientUserDto>(apiUrl(API_PATHS.clients, clientId, 'user'), {});
   }
 
   updateClient(id: string, payload: ClientWriteDto): Observable<ClientDto> {

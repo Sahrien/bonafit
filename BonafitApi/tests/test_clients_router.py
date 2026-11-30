@@ -4,7 +4,7 @@ from unittest import mock
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.schemas import ClientBonoOut, ClientOut
+from app.schemas import ClientBonoOut, ClientOut, ClientUserOut
 from app.services.clients import ClientService
 from tests.api import AUTH, api
 
@@ -65,6 +65,28 @@ def test_create_client_rejects_future_birthdate() -> None:
         )
     assert response.status_code == 422
     clients.create_client.assert_not_called()
+
+
+def test_create_client_user() -> None:
+    clients = mock.Mock(spec=ClientService)
+    clients.create_client_user.return_value = ClientUserOut(
+        id="user-c",
+        clientId="client-1",
+        email="marina.lopez@example.com",
+        displayName="Marina Lopez",
+        role="client",
+        mustChangePassword=True,
+        temporaryPassword="TempPass1",
+    )
+    with api(clients=clients) as http:
+        response = http.post("/clients/client-1/user", headers=AUTH)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["clientId"] == "client-1"
+    assert body["displayName"] == "Marina Lopez"
+    assert body["temporaryPassword"] == "TempPass1"
+    assert body["mustChangePassword"] is True
+    clients.create_client_user.assert_called_once_with("client-1")
 
 
 def test_contract_bono() -> None:

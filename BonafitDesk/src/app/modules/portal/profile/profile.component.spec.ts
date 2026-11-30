@@ -35,6 +35,7 @@ describe('ProfileComponent', () => {
     sex: 'female',
     notes: '',
     instantConfirm: true,
+    hasUser: true,
   };
 
   beforeEach(async () => {

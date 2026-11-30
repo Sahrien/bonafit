@@ -27,6 +27,7 @@ export const MOCK_CLIENTS: ClientDto[] = [
     sex: 'female',
     notes: '',
     instantConfirm: true,
+    hasUser: true,
   },
   {
     id: 'client-2',
@@ -38,6 +39,7 @@ export const MOCK_CLIENTS: ClientDto[] = [
     sex: 'male',
     notes: 'knee',
     instantConfirm: false,
+    hasUser: false,
   },
   {
     id: 'client-3',
@@ -49,6 +51,7 @@ export const MOCK_CLIENTS: ClientDto[] = [
     sex: 'female',
     notes: '',
     instantConfirm: false,
+    hasUser: true,
   },
 ];
 
