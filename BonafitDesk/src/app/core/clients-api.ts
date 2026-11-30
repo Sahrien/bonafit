@@ -9,6 +9,7 @@ export interface ClientsApi {
   getClient(id: string): Observable<ClientDto>;
   createClient(payload: ClientWriteDto): Observable<ClientDto>;
   createClientUser(clientId: string): Observable<ClientUserDto>;
+  resetClientUserPassword(clientId: string): Observable<ClientUserDto>;
   updateClient(id: string, payload: ClientWriteDto): Observable<ClientDto>;
   deleteClient(id: string): Observable<void>;
   getClientBonos(clientId: string): Observable<ClientBonoDto[]>;

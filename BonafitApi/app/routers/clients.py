@@ -77,6 +77,18 @@ def create_client_user(
     return client_service.create_client_user(client_id)
 
 
+@router.post("/clients/{client_id}/user/reset-password", response_model=ClientUserOut)
+@inject
+def reset_client_user_password(
+    client_id: str,
+    client_service: ClientSvc,
+    auth_service: AuthSvc,
+    authorization: AuthorizationHeader = None,
+) -> ClientUserOut:
+    auth_service.require_admin(authorization)
+    return client_service.reset_client_user_password(client_id)
+
+
 @router.put("/clients/{client_id}", response_model=ClientOut)
 @inject
 def update_client(

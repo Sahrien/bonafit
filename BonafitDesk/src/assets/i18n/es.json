@@ -437,7 +437,13 @@
     "copied": "Contraseña copiada.",
     "errorCreateUser": "No se ha podido crear el usuario.",
     "errorUserExists": "Este cliente ya tiene un usuario.",
-    "errorUserEmailTaken": "Ya existe una cuenta con este email."
+    "errorUserEmailTaken": "Ya existe una cuenta con este email.",
+    "hasUserHint": "Este cliente ya tiene acceso al portal.",
+    "resetPassword": "Restablecer contraseña",
+    "confirmResetPasswordTitle": "Restablecer contraseña",
+    "confirmResetPasswordMessage": "Se generará una contraseña temporal nueva y la actual dejará de funcionar.",
+    "errorResetPassword": "No se ha podido restablecer la contraseña.",
+    "errorUserMissing": "Este cliente todavía no tiene usuario."
   },
   "coupons": {
     "title": "Cupones",

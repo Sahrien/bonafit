@@ -89,6 +89,24 @@ def test_create_client_user() -> None:
     clients.create_client_user.assert_called_once_with("client-1")
 
 
+def test_reset_client_user_password() -> None:
+    clients = mock.Mock(spec=ClientService)
+    clients.reset_client_user_password.return_value = ClientUserOut(
+        id="user-c",
+        clientId="client-1",
+        email="marina.lopez@example.com",
+        displayName="Marina Lopez",
+        role="client",
+        mustChangePassword=True,
+        temporaryPassword="NewPass1",
+    )
+    with api(clients=clients) as http:
+        response = http.post("/clients/client-1/user/reset-password", headers=AUTH)
+    assert response.status_code == 200
+    assert response.json()["temporaryPassword"] == "NewPass1"
+    clients.reset_client_user_password.assert_called_once_with("client-1")
+
+
 def test_contract_bono() -> None:
     clients = mock.Mock(spec=ClientService)
     clients.contract_bono.return_value = ClientBonoOut(

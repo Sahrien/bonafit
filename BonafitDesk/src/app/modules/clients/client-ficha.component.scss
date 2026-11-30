@@ -5,6 +5,36 @@
   }
 }
 
+.client-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bona-space-3);
+}
+
+.client-access__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bona-space-1);
+  color: var(--bona-color-text-muted);
+  font-size: 0.875rem;
+
+  mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+    color: var(--bona-color-success);
+  }
+}
+
+@media (max-width: 48rem) {
+  .client-access {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
 .history-toggle {
   display: inline-flex;
   align-items: center;

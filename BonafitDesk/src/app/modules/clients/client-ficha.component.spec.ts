@@ -48,6 +48,7 @@ describe('ClientFichaComponent', () => {
       'getClient',
       'createClient',
       'createClientUser',
+      'resetClientUserPassword',
       'updateClient',
       'deleteClient',
       'getClientBonos',
@@ -430,6 +431,47 @@ describe('ClientFichaComponent', () => {
 
     const header = harness.routeNativeElement?.querySelector('.page-section__header');
     expect(header?.textContent).not.toContain(CLIENTS_LITERALS.createUser);
+    expect(header?.textContent).toContain(CLIENTS_LITERALS.hasUserHint);
+    expect(header?.textContent).toContain(CLIENTS_LITERALS.resetPassword);
+  });
+
+  it('resets the password and shows the same user dialog', async () => {
+    const user = {
+      id: 'user-c',
+      clientId: 'client-1',
+      email: 'marina.lopez@example.com',
+      displayName: 'Marina Lopez',
+      role: 'client' as const,
+      mustChangePassword: true,
+      temporaryPassword: 'NewPass1',
+    };
+    clientsApi.resetClientUserPassword.and.returnValue(of(user));
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onResetPassword();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(clientsApi.resetClientUserPassword).toHaveBeenCalledWith('client-1');
+    expect(dialog.open).toHaveBeenCalled();
+    expect(component.canCreateUser()).toBeFalse();
+  });
+
+  it('restores the create action when the account disappeared', async () => {
+    clientsApi.getClient.and.returnValue(of({ ...MOCK_CLIENTS[0], hasUser: true }));
+    clientsApi.resetClientUserPassword.and.returnValue(
+      throwError(() => new ApiBusinessError('client.userMissing')),
+    );
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onResetPassword();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(toast.error).toHaveBeenCalledWith(CLIENTS_LITERALS.errorUserMissing);
+    expect(component.canCreateUser()).toBeTrue();
   });
 
   it('refreshes the account state when the user already exists', async () => {

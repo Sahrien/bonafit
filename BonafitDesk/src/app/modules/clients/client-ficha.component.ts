@@ -32,6 +32,7 @@ import { BonoDto } from '../../models/bono.dto';
 import { ClientBonoDto, ClientBonoPatchDto, ContractBonoDto } from '../../models/client-bono.dto';
 import { ClientCouponDto, ClientCouponWriteDto } from '../../models/client-coupon.dto';
 import { ClientDto, ClientSex, ClientWriteDto } from '../../models/client.dto';
+import { ClientUserDto } from '../../models/client-user.dto';
 import { ServiceDto } from '../../models/service.dto';
 import { TrainerDto } from '../../models/trainer.dto';
 import { CalendarApiService } from '../../services/calendar-api.service';
@@ -111,6 +112,7 @@ export class ClientFichaComponent {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly creatingUser = signal(false);
+  readonly resettingUser = signal(false);
   readonly bonoFormOpen = signal(false);
   readonly assignFormOpen = signal(false);
   readonly couponFormOpen = signal(false);
@@ -442,7 +444,7 @@ export class ClientFichaComponent {
         next: (user) => {
           this.creatingUser.set(false);
           this.client.update((client) => (client ? { ...client, hasUser: true } : client));
-          this.dialog.open(ClientUserDialogComponent, { data: user });
+          this.showUserDialog(user);
         },
         error: (error) => {
           this.creatingUser.set(false);
@@ -452,6 +454,44 @@ export class ClientFichaComponent {
           this.toast.error(this.createUserErrorMessage(error));
         },
       });
+  }
+
+  onResetPassword(): void {
+    const clientId = this.clientId();
+    if (!this.client()?.hasUser || !clientId || this.resettingUser()) {
+      return;
+    }
+    this.confirm
+      .open({
+        title: this.literals.confirmResetPasswordTitle,
+        message: this.literals.confirmResetPasswordMessage,
+        confirmLabel: this.literals.resetPassword,
+      })
+      .pipe(
+        filter((ok) => ok),
+        switchMap(() => {
+          this.resettingUser.set(true);
+          return this.clientsApi.resetClientUserPassword(clientId);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (user) => {
+          this.resettingUser.set(false);
+          this.showUserDialog(user);
+        },
+        error: (error) => {
+          this.resettingUser.set(false);
+          if (error instanceof ApiBusinessError && error.code === 'client.userMissing') {
+            this.client.update((client) => (client ? { ...client, hasUser: false } : client));
+          }
+          this.toast.error(this.resetPasswordErrorMessage(error));
+        },
+      });
+  }
+
+  private showUserDialog(user: ClientUserDto): void {
+    this.dialog.open(ClientUserDialogComponent, { data: user });
   }
 
   onDelete(): void {
@@ -935,6 +975,13 @@ export class ClientFichaComponent {
       }
     }
     return this.literals.errorCreateUser;
+  }
+
+  private resetPasswordErrorMessage(error: unknown): string {
+    if (error instanceof ApiBusinessError && error.code === 'client.userMissing') {
+      return this.literals.errorUserMissing;
+    }
+    return this.literals.errorResetPassword;
   }
 
   private toAssignPayload(value: BonaFormValue): ContractBonoDto | null {

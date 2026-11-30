@@ -15,6 +15,7 @@ from app.schemas import (
     ClientWrite,
     ContractBono,
 )
+from app.security import Security
 from app.services.clients import ClientService
 from tests.factories import (
     add_appointment,
@@ -113,6 +114,38 @@ def test_create_client_user_rejects_taken_email(
 def test_create_client_user_requires_client(client_service: ClientService) -> None:
     with pytest.raises(NotFoundError):
         client_service.create_client_user("missing")
+
+
+def test_reset_client_user_password(
+    client_service: ClientService, db: Database, security: Security
+) -> None:
+    add_client(db)
+    add_user(db, security.hash_password("old-password"))
+    reset = client_service.reset_client_user_password("client-1")
+    assert reset.clientId == "client-1"
+    assert reset.email == "marina.lopez@example.com"
+    assert reset.mustChangePassword is True
+    assert reset.temporaryPassword == "temp-pass-12"
+    with db.session() as session:
+        account = session.scalar(select(User).where(User.client_id == "client-1"))
+        assert account is not None
+        assert account.must_change_password is True
+        assert security.verify_password("temp-pass-12", account.password_hash)
+        assert not security.verify_password("old-password", account.password_hash)
+
+
+def test_reset_client_user_password_requires_user(
+    client_service: ClientService, db: Database
+) -> None:
+    add_client(db)
+    with pytest.raises(BusinessError) as exc:
+        client_service.reset_client_user_password("client-1")
+    assert exc.value.code == "client.userMissing"
+
+
+def test_reset_client_user_password_requires_client(client_service: ClientService) -> None:
+    with pytest.raises(NotFoundError):
+        client_service.reset_client_user_password("missing")
 
 
 def test_create_client_rejects_taken_email(client_service: ClientService, db: Database) -> None:

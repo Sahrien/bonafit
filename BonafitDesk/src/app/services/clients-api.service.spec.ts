@@ -73,6 +73,26 @@ describe('ClientsApiService', () => {
     expect(await pending).toEqual(user);
   });
 
+  it('POST /clients/:id/user/reset-password', async () => {
+    const user = {
+      id: 'user-c',
+      clientId: 'client-1',
+      email: 'marina.lopez@example.com',
+      displayName: 'Marina Lopez',
+      role: 'client' as const,
+      mustChangePassword: true,
+      temporaryPassword: 'NewPass1',
+    };
+    const pending = firstValueFrom(api.resetClientUserPassword('client-1'));
+    const req = http.expectOne({
+      method: 'POST',
+      url: apiUrl(API_PATHS.clients, 'client-1', 'user', 'reset-password'),
+    });
+    expect(req.request.body).toEqual({});
+    req.flush(user);
+    expect(await pending).toEqual(user);
+  });
+
   it('PUT /clients/:id', async () => {
     const payload: ClientWriteDto = {
       firstName: 'Marina',

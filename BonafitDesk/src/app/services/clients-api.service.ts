@@ -33,6 +33,13 @@ export class ClientsApiService implements ClientsApi {
     return this.http.post<ClientUserDto>(apiUrl(API_PATHS.clients, clientId, 'user'), {});
   }
 
+  resetClientUserPassword(clientId: string): Observable<ClientUserDto> {
+    return this.http.post<ClientUserDto>(
+      apiUrl(API_PATHS.clients, clientId, 'user', 'reset-password'),
+      {},
+    );
+  }
+
   updateClient(id: string, payload: ClientWriteDto): Observable<ClientDto> {
     return this.http.put<ClientDto>(apiUrl(API_PATHS.clients, id), payload);
   }

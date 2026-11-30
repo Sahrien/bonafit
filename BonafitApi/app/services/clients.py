@@ -139,6 +139,20 @@ class ClientService:
                 raise BusinessError("client.userExists") from exc
             return client_user_out(account, password)
 
+    def reset_client_user_password(self, client_id: str) -> ClientUserOut:
+        with self._session_factory() as db:
+            _client_or_404(db, client_id)
+            # Lock the account row so concurrent resets cannot interleave updates.
+            account = db.scalar(
+                select(User).where(User.client_id == client_id).with_for_update()
+            )
+            if account is None:
+                raise BusinessError("client.userMissing")
+            password = self._emailer.generate_password()
+            account.password_hash = self._security.hash_password(password)
+            account.must_change_password = True
+            return client_user_out(account, password)
+
     def update_client(self, client_id: str, payload: ClientWrite, user: CurrentUser) -> ClientOut:
         with self._session_factory() as db:
             client = _client_or_404(db, client_id)

@@ -7,6 +7,18 @@
           [text]="literals.createUser"
           [disabled]="creatingUser()"
           (action)="onCreateUser()" />
+      } @else if (client()?.hasUser) {
+        <div class="client-access">
+          <span class="client-access__hint">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            {{ literals.hasUserHint }}
+          </span>
+          <app-bona-button
+            [text]="literals.resetPassword"
+            variant="secondary"
+            [disabled]="resettingUser()"
+            (action)="onResetPassword()" />
+        </div>
       }
     </header>
     <app-bona-form
