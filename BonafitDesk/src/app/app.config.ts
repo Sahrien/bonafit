@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
+import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideBonaKit } from './components/bona-kit.providers';
 import { routes } from './app.routes';
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideDeskTranslate(),
     provideBonaKit(),
+    { provide: MAT_DATE_LOCALE, useFactory: () => inject(LanguageService).locale() },
     provideAppInitializer(() => inject(BrandThemeService).load()),
     provideAppInitializer(() => inject(LanguageService).init()),
   ],

@@ -14,6 +14,34 @@
   gap: var(--bona-space-4);
 }
 
+@media (min-width: 48.01rem) {
+  .bona-form__fields--two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--bona-space-4);
+    row-gap: var(--bona-space-4);
+
+    // Let the fields use the whole grid cell instead of their usual compact width.
+    --bona-input-max-text: 100%;
+    --bona-input-max-email: 100%;
+    --bona-input-max-tel: 100%;
+    --bona-input-max-date: 100%;
+    --bona-input-max-datetime: 100%;
+    --bona-input-max-number: 100%;
+    --bona-input-max-password: 100%;
+    --bona-input-max-time: 100%;
+
+    > .bona-form__field--full {
+      grid-column: 1 / -1;
+    }
+
+    > app-bona-field {
+      max-width: 100%;
+    }
+  }
+}
+
 .bona-form__actions {
   display: flex;
   flex-wrap: wrap;

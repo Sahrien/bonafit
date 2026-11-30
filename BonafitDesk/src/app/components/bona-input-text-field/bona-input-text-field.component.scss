@@ -44,6 +44,11 @@
   font-family: var(--bona-font-family);
 }
 
+// The picker host only holds the overlay template; it must not take layout space.
+mat-datepicker {
+  display: none;
+}
+
 .bona-input__prompt {
   display: block;
   width: 100%;

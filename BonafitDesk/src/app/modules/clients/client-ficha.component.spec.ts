@@ -327,8 +327,13 @@ describe('ClientFichaComponent', () => {
     expect(field?.type).toBe('tel');
     expect(field?.compact).toBeFalse();
 
+    const birthdate = component.fields().find((item) => item.key === 'birthdate');
+    expect(birthdate?.picker).toBeTrue();
+
     const element = harness.routeNativeElement;
     expect(element?.textContent).not.toContain(CLIENTS_LITERALS.subtitle);
+    expect(element?.querySelector('mat-datepicker-toggle')).toBeTruthy();
+    expect(element?.querySelector('.bona-input__prompt')).toBeNull();
     const prompts = Array.from(element?.querySelectorAll('.bona-input__prompt') ?? []).map((item) =>
       item.textContent?.trim(),
     );

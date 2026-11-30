@@ -83,6 +83,19 @@ describe('BonaFieldComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Teléfono');
   });
 
+  it('renders a date picker with a floating label', () => {
+    fixture = createField({
+      key: 'birthdate',
+      label: 'Fecha de nacimiento',
+      type: 'date',
+      picker: true,
+    });
+
+    expect(fixture.nativeElement.querySelector('.bona-input__prompt')).toBeNull();
+    expect(fixture.nativeElement.querySelector('mat-datepicker-toggle')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mat-datepicker')).toBeTruthy();
+  });
+
   it('renders select options from the field definition', () => {
     fixture = createField({
       key: 'trainerId',

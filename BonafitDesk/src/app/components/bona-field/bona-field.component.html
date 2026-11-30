@@ -6,6 +6,8 @@
         [suffix]="definition().suffix ?? ''"
         [type]="textInputType(definition().type)"
         [compact]="definition().compact ?? null"
+        [picker]="definition().picker ?? false"
+        [max]="definition().maxDate ?? ''"
         [inputName]="definition().key"
         [autocomplete]="definition().autocomplete ?? ''"
         [value]="value()"

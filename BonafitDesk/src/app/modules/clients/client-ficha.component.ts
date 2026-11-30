@@ -139,7 +139,14 @@ export class ClientFichaComponent {
   readonly fields = computed<BonaFieldDefinition[]>(() => [
     { key: 'firstName', label: this.literals.firstName, type: 'text', required: true },
     { key: 'lastName', label: this.literals.lastName, type: 'text', required: true },
-    { key: 'birthdate', label: this.literals.birthdate, type: 'date', autocomplete: 'bday' },
+    {
+      key: 'birthdate',
+      label: this.literals.birthdate,
+      type: 'date',
+      picker: true,
+      maxDate: new Date().toISOString().slice(0, 10),
+      autocomplete: 'bday',
+    },
     {
       key: 'sex',
       label: this.literals.sex,
@@ -153,7 +160,7 @@ export class ClientFichaComponent {
     },
     { key: 'email', label: this.literals.email, type: 'email', required: true, hint: this.literals.emailHint, autocomplete: 'email' },
     { key: 'phone', label: this.literals.phone, type: 'tel', compact: false, autocomplete: 'tel' },
-    { key: 'notes', label: this.literals.notes, type: 'textarea' },
+    { key: 'notes', label: this.literals.notes, type: 'textarea', span: 2 },
     {
       key: 'instantConfirm',
       label: this.literals.instantConfirm,

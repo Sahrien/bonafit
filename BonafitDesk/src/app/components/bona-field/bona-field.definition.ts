@@ -29,6 +29,12 @@ export interface BonaFieldDefinition {
   suffix?: string;
   required?: boolean;
   disabled?: boolean;
+  /** Opens a calendar picker for `date` fields. The label floats instead of stacking. */
+  picker?: boolean;
+  /** Latest date the picker allows, as `YYYY-MM-DD`. */
+  maxDate?: string;
+  /** Grid span when the form uses more than one column. */
+  span?: 1 | 2;
   /** Force the compact stacked-label layout on or off. Defaults to the control type. */
   compact?: boolean;
   options?: BonaFieldOption[];

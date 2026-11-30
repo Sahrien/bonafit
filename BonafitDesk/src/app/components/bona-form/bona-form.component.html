@@ -1,7 +1,10 @@
 <form class="bona-form" (submit)="onSubmit($event)">
-  <div class="bona-form__fields">
+  <div
+    class="bona-form__fields"
+    [class.bona-form__fields--two]="columns() === 2">
     @for (field of fields(); track field.key) {
       <app-bona-field
+        [class.bona-form__field--full]="field.span === 2"
         [definition]="field"
         [value]="fieldValue(field.key)"
         (valueChange)="onFieldValue(field.key, $event)" />

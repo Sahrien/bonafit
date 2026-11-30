@@ -20,6 +20,8 @@ export class BonaFormComponent {
   readonly disabled = input(false);
   readonly showSubmit = input(true);
   readonly actionsAlign = input<'start' | 'end'>('end');
+  /** Two columns on desktop; each field can still span both with `span: 2`. */
+  readonly columns = input<1 | 2>(1);
 
   readonly valueChange = output<BonaFormValue>();
   readonly submitted = output<BonaFormValue>();
@@ -58,6 +60,10 @@ export class BonaFormComponent {
       return next;
     }
     for (const field of this.fields()) {
+      if (field.picker) {
+        // The input shows the localized date; the model keeps the ISO value.
+        continue;
+      }
       const control = target.querySelector<HTMLInputElement | HTMLTextAreaElement>(
         `[data-field-key="${CSS.escape(field.key)}"], [name="${CSS.escape(field.key)}"]`,
       );
