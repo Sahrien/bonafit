@@ -1,0 +1,144 @@
+<app-bona-page
+  [title]="title()"
+  [subtitle]="literals.subtitle"
+  [loading]="loading()">
+  <div bonaPageActions class="evolution-actions">
+    @if (mode() === 'admin') {
+      <app-bona-button
+        [text]="literals.back"
+        variant="secondary"
+        (action)="onBack()" />
+    }
+    <app-bona-button [text]="literals.newEntry" (action)="onOpenForm()" />
+  </div>
+
+  <section class="page-section" [class.page-section--save]="formOpen()">
+    @if (formOpen()) {
+      <header class="page-section__header">
+        <h2>{{ literals.newEntry }}</h2>
+      </header>
+      <div class="page-section__form">
+        <app-bona-form
+          [fields]="fields()"
+          [value]="formValue()"
+          [columns]="2"
+          [showSubmit]="false"
+          [disabled]="saving()"
+          (valueChange)="onFormChange($event)"
+          (submitted)="onSubmit($event)" />
+
+        <div class="evolution-photos">
+          <span class="evolution-photos__label">{{ literals.photos }}</span>
+          <label class="evolution-photos__pick">
+            {{ literals.addPhotos }}
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onFilesSelected($event)" />
+          </label>
+          <span class="evolution-photos__hint">{{ literals.photosHint }}</span>
+          @if (pendingFiles().length > 0) {
+            <ul class="evolution-photos__pending">
+              @for (file of pendingFiles(); track file.name + file.lastModified; let index = $index) {
+                <li>
+                  <span>{{ file.name }}</span>
+                  <button
+                    type="button"
+                    class="evolution-photos__remove"
+                    [attr.aria-label]="literals.removePhoto"
+                    (click)="onRemovePending(index)">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+      <div class="page-section__save">
+        <app-bona-button
+          [text]="literals.close"
+          variant="secondary"
+          (action)="onCloseForm()" />
+        <app-bona-button
+          [text]="literals.save"
+          [disabled]="saving()"
+          (action)="onSubmit(formValue())" />
+      </div>
+    }
+  </section>
+
+  @if (rows().length === 0) {
+    <section class="page-section evolution-empty">
+      <h2>{{ literals.empty }}</h2>
+      <p>{{ literals.emptyHint }}</p>
+    </section>
+  } @else {
+    @for (entry of rows(); track entry.id) {
+      <article class="page-section evolution-card">
+        <header class="evolution-card__header">
+          <h2>{{ formatDate(entry.date) }}</h2>
+          <div class="evolution-card__actions">
+            <label
+              class="evolution-card__pick"
+              [class.evolution-card__pick--disabled]="
+                entry.photos.length >= maxPhotos || uploadingEntryId() === entry.id
+              ">
+              {{ literals.addPhotos }}
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                [disabled]="entry.photos.length >= maxPhotos || uploadingEntryId() === entry.id"
+                (change)="onAddPhotos($event, entry)" />
+            </label>
+            <button
+              type="button"
+              class="evolution-card__icon"
+              [attr.aria-label]="literals.deleteEntry"
+              (click)="onDelete(entry)">
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          </div>
+        </header>
+
+        @if (metricItems(entry).length > 0) {
+          <dl class="evolution-card__metrics">
+            @for (metric of metricItems(entry); track metric.label) {
+              <div>
+                <dt>{{ metric.label }}</dt>
+                <dd>{{ metric.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+
+        @if (entry.notes) {
+          <p class="evolution-card__notes">{{ entry.notes }}</p>
+        }
+
+        @if (entry.photos.length > 0) {
+          <div class="evolution-card__photos">
+            @for (photo of entry.photos; track photo.id) {
+              <figure>
+                <a [href]="photoHref(photo.url)" target="_blank" rel="noopener">
+                  <img
+                    [src]="photoHref(photo.url)"
+                    [alt]="literals.photoAlt"
+                    loading="lazy" />
+                </a>
+                <button
+                  type="button"
+                  [attr.aria-label]="literals.deletePhoto"
+                  (click)="onDeletePhoto(entry, photo.id)">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </figure>
+            }
+          </div>
+        }
+      </article>
+    }
+  }
+</app-bona-page>

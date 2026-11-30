@@ -35,6 +35,7 @@ export const API_PATHS = {
   accountingReports: 'accounting/reports',
   formAssignments: 'form-assignments',
   clientCoupons: 'coupons',
+  clientEvolution: 'evolution',
   authLogin: 'auth/login',
   authLogout: 'auth/logout',
   authMe: 'auth/me',

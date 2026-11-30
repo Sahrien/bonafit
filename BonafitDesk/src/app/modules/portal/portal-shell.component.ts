@@ -33,6 +33,7 @@ export class PortalShellComponent {
     { id: 'bonos', label: this.literals.bonos, link: '/app/bonos', icon: 'loyalty' },
     { id: 'catalog', label: this.literals.catalog, link: '/app/catalogo', icon: 'storefront' },
     { id: 'forms', label: this.literals.forms, link: '/app/formularios', icon: 'assignment' },
+    { id: 'progress', label: this.literals.progress, link: '/app/progreso', icon: 'monitor_weight' },
   ]);
   readonly menuItems = computed<BonaShellNavItem[]>(() => [
     { id: 'profile', label: this.literals.profile, link: AUTH_PATHS.clientProfile },

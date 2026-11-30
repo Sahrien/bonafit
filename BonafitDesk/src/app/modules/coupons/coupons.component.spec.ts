@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 import { of } from 'rxjs';
 import { BonaToast } from '../../components/bona-toast/bona-toast.service';
 import { provideDeskTranslate } from '../../core/i18n/provide-desk-translate';
@@ -105,6 +106,8 @@ describe('CouponsComponent', () => {
     const component = await harness.navigateByUrl('/admin/cupones', CouponsComponent);
 
     component.onCreate();
+    component.onToggleClient('client-1', true);
+    component.onToggleClient('client-2', true);
     component.onSubmit({
       kind: 'amount',
       value: '15',
@@ -112,7 +115,6 @@ describe('CouponsComponent', () => {
       serviceId: 'svc-ep',
       bonoId: 'bono-ep-5',
       target: 'selected',
-      clientIds: 'client-1,client-2',
     });
     harness.fixture.detectChanges();
     await harness.fixture.whenStable();
@@ -124,6 +126,56 @@ describe('CouponsComponent', () => {
       bonoId: 'bono-ep-5',
       clientIds: ['client-1', 'client-2'],
     });
+  });
+
+  it('filters the client picker by name, email and phone', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/cupones', CouponsComponent);
+
+    component.onCreate();
+    component.onFormChange({ ...component.form(), target: 'selected' });
+
+    component.onClientSearch('iris');
+    expect(component.filteredClients().map((client) => client.id)).toEqual(['client-3']);
+
+    component.onClientSearch('VEga@example.com');
+    expect(component.filteredClients().map((client) => client.id)).toEqual(['client-3']);
+
+    component.onClientSearch('000000002');
+    expect(component.filteredClients().map((client) => client.id)).toEqual(['client-2']);
+
+    component.onClientSearch('nadie');
+    expect(component.filteredClients().length).toBe(0);
+  });
+
+  it('paginates the client picker and selects every filtered client', async () => {
+    const manyClients = Array.from({ length: 10 }, (_, index) => ({
+      ...MOCK_CLIENTS[0],
+      id: `client-${index + 1}`,
+      firstName: `Cliente ${index + 1}`,
+      email: `cliente${index + 1}@example.com`,
+      phone: `+340000000${index + 1}`,
+    }));
+    clientsApi.getClients.and.returnValue(of(manyClients));
+
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/cupones', CouponsComponent);
+
+    component.onCreate();
+    component.onFormChange({ ...component.form(), target: 'selected' });
+
+    expect(component.clientPageCount()).toBe(2);
+    expect(component.pagedClients().length).toBe(8);
+    component.onClientPage(1);
+    expect(component.pagedClients().length).toBe(2);
+    expect(component.pagedClients()[0].id).toBe('client-9');
+
+    component.onToggleAllClients({ checked: true } as MatCheckboxChange);
+    expect(component.selectedClientIds().length).toBe(10);
+
+    component.onToggleClient('client-5', false);
+    expect(component.selectedClientIds().length).toBe(9);
+    expect(component.isClientSelected('client-5')).toBeFalse();
   });
 
   it('filters by state', async () => {

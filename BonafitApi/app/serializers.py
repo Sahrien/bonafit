@@ -9,6 +9,8 @@ from app.models import (
     Client,
     ClientBono,
     ClientCoupon,
+    ClientEvolution,
+    ClientEvolutionPhoto,
     Form,
     FormAssignment,
     FormQuestion,
@@ -30,6 +32,8 @@ from app.schemas import (
     BrandingOut,
     ClientBonoOut,
     ClientCouponOut,
+    ClientEvolutionOut,
+    ClientEvolutionPhotoOut,
     ClientOut,
     FormAnswerOut,
     FormAssignmentOut,
@@ -201,6 +205,39 @@ def branding_out(row: Branding) -> BrandingOut:
         logoDarkUrl=_public_upload_url(row.logo_dark_path),
         faviconUrl=_public_upload_url(row.favicon_path),
         faviconDarkUrl=_public_upload_url(row.favicon_dark_path),
+        updatedAt=row.updated_at,
+    )
+
+
+def _optional_float(value) -> float | None:
+    return float(value) if value is not None else None
+
+
+def evolution_photo_out(row: ClientEvolutionPhoto) -> ClientEvolutionPhotoOut:
+    return ClientEvolutionPhotoOut(
+        id=row.id,
+        url=_public_upload_url(row.path) or "",
+        createdAt=row.created_at,
+    )
+
+
+def evolution_out(row: ClientEvolution) -> ClientEvolutionOut:
+    return ClientEvolutionOut(
+        id=row.id,
+        clientId=row.client_id,
+        date=row.date,
+        weightKg=_optional_float(row.weight_kg),
+        bodyFatPercent=_optional_float(row.body_fat_percent),
+        muscleMassPercent=_optional_float(row.muscle_mass_percent),
+        chestCm=_optional_float(row.chest_cm),
+        waistCm=_optional_float(row.waist_cm),
+        hipCm=_optional_float(row.hip_cm),
+        armCm=_optional_float(row.arm_cm),
+        thighCm=_optional_float(row.thigh_cm),
+        calfCm=_optional_float(row.calf_cm),
+        notes=row.notes or "",
+        photos=[evolution_photo_out(photo) for photo in row.photos],
+        createdAt=row.created_at,
         updatedAt=row.updated_at,
     )
 

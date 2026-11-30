@@ -20,6 +20,13 @@ export const ADMIN_ROUTES: Routes = [
       import('../clients/clients.component').then((m) => m.ClientsComponent),
   },
   {
+    path: 'clients/:id/evolucion',
+    loadComponent: () =>
+      import('../evolution/admin-evolution.component').then(
+        (m) => m.AdminEvolutionComponent,
+      ),
+  },
+  {
     path: 'clients/:id',
     loadComponent: () =>
       import('../clients/client-ficha.component').then((m) => m.ClientFichaComponent),

@@ -15,6 +15,7 @@ def api(**overrides: object) -> Iterator[TestClient]:
     providers = {
         "auth": app.container.auth_service,
         "clients": app.container.client_service,
+        "evolution": app.container.evolution_service,
         "catalog": app.container.catalog_service,
         "calendar": app.container.calendar_service,
         "forms": app.container.form_service,

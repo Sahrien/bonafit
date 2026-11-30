@@ -33,6 +33,14 @@ describe('PortalAgendaComponent', () => {
     },
   };
 
+  // Fechas relativas a hoy: los tests no deben depender del día (ni de la hora) en que se ejecuten.
+  const inDays = (days: number, hour = 10, minute = 0): string => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    date.setHours(hour, minute, 0, 0);
+    return date.toISOString();
+  };
+
   const bonos: BonoDto[] = [
     {
       id: 'bono-ep-10',
@@ -51,7 +59,7 @@ describe('PortalAgendaComponent', () => {
       bonoId: 'bono-ep-10',
       remainingSessions: 7,
       purchasedAt: '2026-06-01T10:00:00.000Z',
-      expiresAt: '2026-12-01T10:00:00.000Z',
+      expiresAt: inDays(365),
     },
   ];
 
@@ -125,8 +133,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },
@@ -169,7 +177,7 @@ describe('PortalAgendaComponent', () => {
           bonoId: 'bono-hipo-8',
           remainingSessions: 3,
           purchasedAt: '2026-06-01T10:00:00.000Z',
-          expiresAt: '2026-12-01T10:00:00.000Z',
+          expiresAt: inDays(365),
         },
       ]),
     );
@@ -180,8 +188,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },
@@ -205,8 +213,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },
@@ -285,8 +293,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },
@@ -310,8 +318,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'pending' as const,
         },
@@ -336,8 +344,8 @@ describe('PortalAgendaComponent', () => {
       trainerId: 'trainer-1',
       clientId: 'client-1',
       serviceId: 'svc-ep',
-      startsAt: '2026-12-01T10:00:00.000Z',
-      endsAt: '2026-12-01T11:00:00.000Z',
+      startsAt: inDays(3),
+      endsAt: inDays(3, 11),
       location: 'studio-1',
       status: 'confirmed' as const,
     };
@@ -469,8 +477,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },
@@ -515,8 +523,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-2',
           clientId: 'client-1',
           serviceId: 'svc-hipo',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },
@@ -541,8 +549,8 @@ describe('PortalAgendaComponent', () => {
           trainerId: 'trainer-1',
           clientId: 'client-1',
           serviceId: 'svc-ep',
-          startsAt: '2026-12-01T10:00:00.000Z',
-          endsAt: '2026-12-01T11:00:00.000Z',
+          startsAt: inDays(3),
+          endsAt: inDays(3, 11),
           location: 'studio-1',
           status: 'confirmed' as const,
         },

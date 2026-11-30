@@ -3,6 +3,13 @@
   color: var(--bona-color-success);
 }
 
+.page-section__intro {
+  p {
+    margin: var(--bona-space-1) 0 0;
+    color: var(--bona-color-text-muted);
+  }
+}
+
 .history-toggle {
   display: inline-flex;
   align-items: center;

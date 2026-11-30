@@ -1,3 +1,86 @@
 :host {
   display: block;
 }
+
+.coupons-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bona-space-3);
+  margin-top: var(--bona-space-4);
+}
+
+.coupons-clients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bona-space-3);
+  margin: var(--bona-space-4) 0 0;
+  padding: 0;
+  border: none;
+}
+
+.coupons-clients__legend {
+  padding: 0;
+  font-weight: 600;
+  color: var(--bona-color-text);
+}
+
+.coupons-clients__search {
+  max-width: var(--bona-input-max-text);
+}
+
+.coupons-clients__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bona-space-3);
+}
+
+.coupons-clients__count {
+  font-size: 0.8125rem;
+  color: var(--bona-color-text-muted);
+}
+
+.coupons-clients__list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bona-color-border);
+  border-radius: var(--bona-radius-md);
+  overflow: hidden;
+}
+
+.coupons-clients__option {
+  padding: var(--bona-space-2) var(--bona-space-3);
+  border-bottom: 1px solid var(--bona-color-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.coupons-clients__name {
+  display: block;
+  font-weight: 600;
+}
+
+.coupons-clients__meta {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--bona-color-text-muted);
+}
+
+.coupons-clients__empty {
+  margin: 0;
+  padding: var(--bona-space-3);
+  font-size: 0.875rem;
+  color: var(--bona-color-text-muted);
+}
+
+.coupons-clients__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bona-space-3);
+}

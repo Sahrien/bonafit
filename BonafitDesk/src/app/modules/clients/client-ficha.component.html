@@ -113,6 +113,17 @@
         </div>
       }
     </section>
+    <section class="page-section">
+      <header class="page-section__header">
+        <div class="page-section__intro">
+          <h2>{{ literals.evolutionTitle }}</h2>
+          <p>{{ literals.evolutionSubtitle }}</p>
+        </div>
+        <app-bona-button
+          [text]="literals.openEvolution"
+          (action)="onOpenEvolution()" />
+      </header>
+    </section>
     <section
       class="page-section"
       [class.page-section--save]="historyOpen() && sessionNoteFormOpen()">

@@ -58,6 +58,9 @@ class Client(Base):
     coupons: Mapped[list["ClientCoupon"]] = relationship(back_populates="client")
     appointments: Mapped[list["Appointment"]] = relationship(back_populates="client")
     form_assignments: Mapped[list["FormAssignment"]] = relationship(back_populates="client")
+    evolutions: Mapped[list["ClientEvolution"]] = relationship(
+        back_populates="client", cascade="all, delete-orphan"
+    )
 
 
 class User(Base):
@@ -175,6 +178,45 @@ class ClientCoupon(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     client: Mapped[Client] = relationship(back_populates="coupons")
+
+
+class ClientEvolution(Base):
+    __tablename__ = "client_evolutions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    client_id: Mapped[str] = mapped_column(ForeignKey("clients.id"), nullable=False)
+    date: Mapped[date] = mapped_column(Date, nullable=False)
+    weight_kg: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    body_fat_percent: Mapped[float | None] = mapped_column(Numeric(5, 2))
+    muscle_mass_percent: Mapped[float | None] = mapped_column(Numeric(5, 2))
+    chest_cm: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    waist_cm: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    hip_cm: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    arm_cm: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    thigh_cm: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    calf_cm: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    client: Mapped[Client] = relationship(back_populates="evolutions")
+    photos: Mapped[list["ClientEvolutionPhoto"]] = relationship(
+        back_populates="evolution",
+        cascade="all, delete-orphan",
+        order_by="ClientEvolutionPhoto.created_at",
+    )
+
+
+class ClientEvolutionPhoto(Base):
+    __tablename__ = "client_evolution_photos"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    evolution_id: Mapped[str] = mapped_column(ForeignKey("client_evolutions.id"), nullable=False)
+    path: Mapped[str] = mapped_column(String(500), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    evolution: Mapped[ClientEvolution] = relationship(back_populates="photos")
 
 
 class TrainerSchedule(Base):

@@ -33,6 +33,11 @@ const loadPortalFormFill = () =>
     (m) => m.PortalFormFillComponent,
   );
 
+const loadPortalEvolution = () =>
+  import('./modules/evolution/portal-evolution.component').then(
+    (m) => m.PortalEvolutionComponent,
+  );
+
 const loadClientSettings = () =>
   import('./modules/settings/client-settings.component').then((m) => m.ClientSettingsComponent);
 
@@ -67,6 +72,7 @@ export const routes: Routes = [
       { path: 'catalogo', loadComponent: loadPortalCatalogo },
       { path: 'formularios', loadComponent: loadPortalForms },
       { path: 'formularios/:id', loadComponent: loadPortalFormFill },
+      { path: 'progreso', loadComponent: loadPortalEvolution },
       { path: 'ajustes', loadComponent: loadClientSettings },
     ],
   },

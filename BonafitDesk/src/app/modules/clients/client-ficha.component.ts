@@ -388,6 +388,12 @@ export class ClientFichaComponent {
     void this.router.navigateByUrl('/admin/clients');
   }
 
+  onOpenEvolution(): void {
+    if (!this.isNew()) {
+      void this.router.navigate(['/admin/clients', this.clientId(), 'evolucion']);
+    }
+  }
+
   onSubmit(value: BonaFormValue): void {
     const payload = this.toWriteDto(value);
     if (!payload) {

@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.containers import Container
 from app.errors import register_exception_handlers
-from app.routers import accounting, auth, branding, calendar, clients, forms, services, stats, tasks
+from app.routers import accounting, auth, branding, calendar, clients, evolution, forms, services, stats, tasks
 
 
 class BonafitAPI(FastAPI):
@@ -30,6 +30,7 @@ def create_app() -> BonafitAPI:
     )
     app.include_router(auth.router)
     app.include_router(clients.router)
+    app.include_router(evolution.router)
     app.include_router(services.router)
     app.include_router(calendar.router)
     app.include_router(forms.router)

@@ -8,6 +8,8 @@ from app.models import (
     BookingSettings,
     Client,
     ClientBono,
+    ClientEvolution,
+    ClientEvolutionPhoto,
     Form,
     FormAssignment,
     PublicHoliday,
@@ -228,3 +230,34 @@ def add_form_assignment(db: Database, **overrides: object) -> None:
     values.update(overrides)
     with db.session() as session:
         session.add(FormAssignment(**values))
+
+
+def add_evolution(db: Database, **overrides: object) -> None:
+    values: dict[str, object] = {
+        "id": "evo-1",
+        "client_id": "client-1",
+        "date": date(2026, 9, 15),
+        "weight_kg": 61.5,
+        "body_fat_percent": 24.0,
+        "muscle_mass_percent": 38.0,
+        "notes": "",
+        "created_at": datetime(2026, 9, 15, tzinfo=UTC),
+        "updated_at": datetime(2026, 9, 15, tzinfo=UTC),
+    }
+    values.update(overrides)
+    with db.session() as session:
+        session.add(ClientEvolution(**values))
+
+
+def add_evolution_photo(db: Database, **overrides: object) -> None:
+    values: dict[str, object] = {
+        "id": "evo-photo-1",
+        "evolution_id": "evo-1",
+        "path": "evolution/client-1/evo-1/photo.jpg",
+        "content_type": "image/jpeg",
+        "created_at": datetime(2026, 9, 15, tzinfo=UTC),
+    }
+    values.update(overrides)
+    with db.session() as session:
+        session.add(ClientEvolutionPhoto(**values))
+

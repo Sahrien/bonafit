@@ -10,6 +10,7 @@ from app.services.branding import BrandingService
 from app.services.calendar import CalendarService
 from app.services.catalog import CatalogService
 from app.services.clients import ClientService
+from app.services.evolution import EvolutionService
 from app.services.forms import FormService
 from app.services.stats import StatsService
 from app.services.tasks import TaskService
@@ -20,6 +21,7 @@ class Container(containers.DeclarativeContainer):
         modules=[
             "app.routers.auth",
             "app.routers.clients",
+            "app.routers.evolution",
             "app.routers.services",
             "app.routers.calendar",
             "app.routers.forms",
@@ -67,6 +69,12 @@ class Container(containers.DeclarativeContainer):
     catalog_service = providers.Factory(
         CatalogService,
         session_factory=db.provided.session,
+    )
+
+    evolution_service = providers.Factory(
+        EvolutionService,
+        session_factory=db.provided.session,
+        uploads_dir=settings.provided.uploads_dir,
     )
 
     calendar_service = providers.Factory(

@@ -10,6 +10,7 @@ from app.services.branding import BrandingService
 from app.services.calendar import CalendarService
 from app.services.catalog import CatalogService
 from app.services.clients import ClientService
+from app.services.evolution import EvolutionService
 from app.services.forms import FormService
 from app.services.accounting import AccountingService
 from app.services.stats import StatsService
@@ -73,6 +74,11 @@ def catalog_service(db: Database) -> CatalogService:
 @pytest.fixture
 def calendar_service(db: Database) -> CalendarService:
     return CalendarService(session_factory=db.session)
+
+
+@pytest.fixture
+def evolution_service(db: Database, tmp_path) -> EvolutionService:
+    return EvolutionService(session_factory=db.session, uploads_dir=str(tmp_path))
 
 
 @pytest.fixture

@@ -3,6 +3,78 @@
     <app-bona-button bonaPageActions [text]="literals.newCoupon" (action)="onCreate()" />
   }
 
+  @if (formOpen()) {
+    <section class="page-section coupons-form" [attr.aria-label]="literals.newCoupon">
+      <h2>{{ literals.newCoupon }}</h2>
+      <app-bona-form
+        [fields]="formFields()"
+        [value]="form()"
+        [columns]="2"
+        [showSubmit]="false"
+        actionsAlign="start"
+        (valueChange)="onFormChange($event)"
+        (submitted)="onSubmit($event)" />
+
+      @if (showClientPicker()) {
+        <fieldset class="coupons-clients">
+          <legend class="coupons-clients__legend">{{ literals.clients }}</legend>
+          <div class="coupons-clients__search">
+            <app-bona-input-text-field
+              [label]="literals.clientSearch"
+              [placeholder]="literals.clientSearchPlaceholder"
+              [value]="clientSearch()"
+              (valueChange)="onClientSearch($event)" />
+          </div>
+          <div class="coupons-clients__summary">
+            <mat-checkbox
+              [checked]="allFilteredClientsSelected()"
+              [indeterminate]="someFilteredClientsSelected()"
+              (change)="onToggleAllClients($event)">
+              {{ literals.selectAll }}
+            </mat-checkbox>
+            <span class="coupons-clients__count">{{ selectedClientsLabel() }}</span>
+          </div>
+          <div class="coupons-clients__list">
+            @for (client of pagedClients(); track client.id) {
+              <mat-checkbox
+                class="coupons-clients__option"
+                [checked]="isClientSelected(client.id)"
+                (change)="onToggleClient(client.id, $event.checked)">
+                <span class="coupons-clients__name">{{ clientLabel(client) }}</span>
+                <span class="coupons-clients__meta">{{ clientMeta(client) }}</span>
+              </mat-checkbox>
+            } @empty {
+              <p class="coupons-clients__empty">{{ literals.noClientsFound }}</p>
+            }
+          </div>
+          @if (clientPageCount() > 1) {
+            <div class="coupons-clients__pager">
+              <app-bona-button
+                [text]="gridLiterals.previousPage"
+                variant="secondary"
+                [disabled]="!canPreviousClientPage()"
+                (action)="onClientPage(-1)" />
+              <span>{{ clientPageLabel() }}</span>
+              <app-bona-button
+                [text]="gridLiterals.nextPage"
+                variant="secondary"
+                [disabled]="!canNextClientPage()"
+                (action)="onClientPage(1)" />
+            </div>
+          }
+        </fieldset>
+      }
+
+      <div class="coupons-form__actions">
+        <app-bona-button
+          [text]="literals.close"
+          variant="secondary"
+          (action)="onCancel()" />
+        <app-bona-button [text]="literals.assign" (action)="onSubmit(form())" />
+      </div>
+    </section>
+  }
+
   <div class="page-toolbar">
     <div class="page-toolbar__search">
       <app-bona-input-text-field
@@ -29,27 +101,4 @@
     [emptyActionLabel]="literals.newCoupon"
     (emptyAction)="onCreate()"
     (action)="onAction($event)" />
-
-  @if (formOpen()) {
-    <section class="page-section page-section--save" [attr.aria-label]="literals.newCoupon">
-      <h2>{{ literals.newCoupon }}</h2>
-      <div class="page-section__form">
-        <app-bona-form
-          [fields]="formFields()"
-          [value]="form()"
-          [columns]="2"
-          [showSubmit]="false"
-          actionsAlign="start"
-          (valueChange)="onFormChange($event)"
-          (submitted)="onSubmit($event)" />
-      </div>
-      <div class="page-section__save">
-        <app-bona-button
-          [text]="literals.close"
-          variant="secondary"
-          (action)="onCancel()" />
-        <app-bona-button [text]="literals.assign" (action)="onSubmit(form())" />
-      </div>
-    </section>
-  }
 </app-bona-page>

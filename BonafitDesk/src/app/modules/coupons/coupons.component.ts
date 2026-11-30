@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox';
 import { filter, forkJoin, switchMap } from 'rxjs';
 import { BonaButtonComponent } from '../../components/bona-button/bona-button.component';
 import { BonaConfirm } from '../../components/bona-confirm/bona-confirm.service';
@@ -41,6 +42,8 @@ const SCOPE_ANY = 'any';
 const SCOPE_SERVICE = 'service';
 const SCOPE_BONO = 'bono';
 
+const CLIENT_PAGE_SIZE = 8;
+
 const EMPTY_FORM: BonaFormValue = {
   kind: 'percent',
   value: '',
@@ -48,7 +51,6 @@ const EMPTY_FORM: BonaFormValue = {
   serviceId: '',
   bonoId: '',
   target: TARGET_ALL,
-  clientIds: '',
 };
 
 type CouponStatusFilter = 'all' | 'unused' | 'used';
@@ -63,6 +65,7 @@ type CouponStatusFilter = 'all' | 'unused' | 'used';
     BonaFieldComponent,
     BonaFormComponent,
     BonaInputTextFieldComponent,
+    MatCheckbox,
   ],
   templateUrl: './coupons.component.html',
   styleUrl: './coupons.component.scss',
@@ -75,9 +78,13 @@ export class CouponsComponent {
   private readonly toast = inject(BonaToast);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = injectI18n('coupons');
+  private readonly gridI18n = injectI18n('grid');
 
   get literals() {
     return this.i18n();
+  }
+  get gridLiterals() {
+    return this.gridI18n();
   }
 
   readonly loading = signal(true);
@@ -85,6 +92,9 @@ export class CouponsComponent {
   readonly form = signal<BonaFormValue>({ ...EMPTY_FORM });
   readonly search = signal('');
   readonly status = signal<CouponStatusFilter>('all');
+  readonly clientSearch = signal('');
+  readonly clientPage = signal(0);
+  readonly selectedClientIds = signal<string[]>([]);
   private readonly coupons = signal<ClientCouponDto[]>([]);
   private readonly clients = signal<ClientDto[]>([]);
   private readonly services = signal<ServiceDto[]>([]);
@@ -117,7 +127,6 @@ export class CouponsComponent {
     const kind = (this.form()['kind'] ?? 'percent') as DiscountKind;
     const scope = this.form()['scope'] ?? SCOPE_ANY;
     const serviceId = this.form()['serviceId'] ?? '';
-    const target = this.form()['target'] ?? TARGET_ALL;
     const fields: BonaFieldDefinition[] = [
       {
         key: 'kind',
@@ -134,6 +143,7 @@ export class CouponsComponent {
         label: this.literals.value,
         type: 'number',
         required: true,
+        compact: false,
         suffix: kind === 'amount' ? '€' : '%',
       },
       {
@@ -180,20 +190,6 @@ export class CouponsComponent {
         { value: TARGET_SELECTED, label: this.literals.targetSelected },
       ],
     });
-    if (target === TARGET_SELECTED) {
-      fields.push({
-        key: 'clientIds',
-        label: this.literals.clients,
-        type: 'checkbox-group',
-        required: true,
-        span: 2,
-        hint: this.clients().length ? undefined : this.literals.noClients,
-        options: this.clients().map((client) => ({
-          value: client.id,
-          label: `${client.firstName} ${client.lastName}`.trim() || client.email,
-        })),
-      });
-    }
     return fields;
   });
 
@@ -235,8 +231,104 @@ export class CouponsComponent {
     });
   });
 
+  readonly showClientPicker = computed(
+    () => (this.form()['target'] ?? TARGET_ALL) === TARGET_SELECTED,
+  );
+
+  readonly filteredClients = computed(() => {
+    const query = this.clientSearch().trim().toLowerCase();
+    if (!query) {
+      return this.clients();
+    }
+    return this.clients().filter((client) => this.clientMatches(client, query));
+  });
+
+  readonly clientPageCount = computed(() =>
+    Math.max(1, Math.ceil(this.filteredClients().length / CLIENT_PAGE_SIZE)),
+  );
+
+  readonly pagedClients = computed(() => {
+    const page = Math.min(this.clientPage(), this.clientPageCount() - 1);
+    const start = page * CLIENT_PAGE_SIZE;
+    return this.filteredClients().slice(start, start + CLIENT_PAGE_SIZE);
+  });
+
+  readonly clientPageLabel = computed(() =>
+    this.gridLiterals.pageOf
+      .replace('{{page}}', String(Math.min(this.clientPage(), this.clientPageCount() - 1) + 1))
+      .replace('{{pages}}', String(this.clientPageCount())),
+  );
+
+  readonly canPreviousClientPage = computed(() => this.clientPage() > 0);
+  readonly canNextClientPage = computed(() => this.clientPage() < this.clientPageCount() - 1);
+
+  readonly allFilteredClientsSelected = computed(() => {
+    const clients = this.filteredClients();
+    if (clients.length === 0) {
+      return false;
+    }
+    const selected = this.selectedClientIds();
+    return clients.every((client) => selected.includes(client.id));
+  });
+
+  readonly someFilteredClientsSelected = computed(() => {
+    const clients = this.filteredClients();
+    if (clients.length === 0) {
+      return false;
+    }
+    const selected = this.selectedClientIds();
+    const count = clients.filter((client) => selected.includes(client.id)).length;
+    return count > 0 && count < clients.length;
+  });
+
+  readonly selectedClientsLabel = computed(() =>
+    this.literals.selectedCount
+      .replace('{selected}', String(this.selectedClientIds().length))
+      .replace('{total}', String(this.clients().length)),
+  );
+
   constructor() {
     this.loadAll();
+  }
+
+  clientLabel(client: ClientDto): string {
+    return `${client.firstName} ${client.lastName}`.trim() || client.email;
+  }
+
+  clientMeta(client: ClientDto): string {
+    return [client.email, client.phone].filter((part) => Boolean(part)).join(' · ');
+  }
+
+  isClientSelected(clientId: string): boolean {
+    return this.selectedClientIds().includes(clientId);
+  }
+
+  onClientSearch(value: string): void {
+    this.clientSearch.set(value);
+    this.clientPage.set(0);
+  }
+
+  onClientPage(delta: number): void {
+    const next = Math.min(Math.max(this.clientPage() + delta, 0), this.clientPageCount() - 1);
+    this.clientPage.set(next);
+  }
+
+  onToggleClient(clientId: string, checked: boolean): void {
+    this.selectedClientIds.update((ids) => {
+      if (!checked) {
+        return ids.filter((id) => id !== clientId);
+      }
+      return ids.includes(clientId) ? ids : [...ids, clientId];
+    });
+  }
+
+  onToggleAllClients(event: MatCheckboxChange): void {
+    const ids = this.filteredClients().map((client) => client.id);
+    this.selectedClientIds.update((current) =>
+      event.checked
+        ? [...current, ...ids.filter((id) => !current.includes(id))]
+        : current.filter((id) => !ids.includes(id)),
+    );
   }
 
   onSearch(value: string): void {
@@ -248,13 +340,14 @@ export class CouponsComponent {
   }
 
   onCreate(): void {
-    this.form.set({ ...EMPTY_FORM });
+    this.resetForm();
     this.formOpen.set(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   onCancel(): void {
     this.formOpen.set(false);
-    this.form.set({ ...EMPTY_FORM });
+    this.resetForm();
   }
 
   onFormChange(value: BonaFormValue): void {
@@ -302,7 +395,7 @@ export class CouponsComponent {
               : this.literals.createdMany.replace('{count}', String(created.length)),
           );
           this.formOpen.set(false);
-          this.form.set({ ...EMPTY_FORM });
+          this.resetForm();
           this.loadCoupons();
         },
         error: () => this.toast.error(this.literals.errorSave),
@@ -392,10 +485,7 @@ export class CouponsComponent {
     const target = value['target'] ?? TARGET_ALL;
     let clientIds: string[] | null = null;
     if (target === TARGET_SELECTED) {
-      clientIds = (value['clientIds'] ?? '')
-        .split(',')
-        .map((part) => part.trim())
-        .filter((part) => part.length > 0);
+      clientIds = this.selectedClientIds();
       if (clientIds.length === 0) {
         this.toast.error(this.literals.errorRequired);
         return null;
@@ -411,6 +501,20 @@ export class CouponsComponent {
       bonoId: scope === SCOPE_BONO ? bonoId : undefined,
       clientIds,
     };
+  }
+
+  private resetForm(): void {
+    this.form.set({ ...EMPTY_FORM });
+    this.clientSearch.set('');
+    this.clientPage.set(0);
+    this.selectedClientIds.set([]);
+  }
+
+  private clientMatches(client: ClientDto, query: string): boolean {
+    return [client.firstName, client.lastName, client.email, client.phone]
+      .join(' ')
+      .toLowerCase()
+      .includes(query);
   }
 }
 
