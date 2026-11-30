@@ -68,6 +68,8 @@ export class BonaInputTextFieldComponent implements ControlValueAccessor {
   @Input() disabled = false;
   @Input() required = false;
   @Input() type: BonaInputType = 'text';
+  /** Overrides the stacked prompt label that compact input types use by default. */
+  @Input() compact: boolean | null = null;
   @Input() inputName = '';
   @Input() autocomplete = '';
 
@@ -80,7 +82,7 @@ export class BonaInputTextFieldComponent implements ControlValueAccessor {
   onTouched: () => void = () => undefined;
 
   isCompact(): boolean {
-    return COMPACT_INPUT_TYPES.has(this.type);
+    return this.compact ?? COMPACT_INPUT_TYPES.has(this.type);
   }
 
   isPassword(): boolean {

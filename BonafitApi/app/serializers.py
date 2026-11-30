@@ -80,6 +80,8 @@ def client_out(
         lastName=row.last_name,
         email=row.email,
         phone=row.phone,
+        birthdate=row.birthdate,
+        sex=row.sex,  # type: ignore[arg-type]
         notes="" if hide_notes else row.notes,
         instantConfirm=row.instant_confirm,
         temporaryPassword=temporary_password,

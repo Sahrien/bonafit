@@ -1,4 +1,4 @@
-<app-bona-page [title]="title()" [subtitle]="literals.subtitle" [loading]="loading()">
+<app-bona-page [title]="title()" [loading]="loading()">
   @if (temporaryPassword()) {
     <p class="page-success" role="status">
       {{ literals.temporaryPassword }}: {{ temporaryPassword() }}.

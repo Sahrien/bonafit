@@ -29,6 +29,8 @@ export interface BonaFieldDefinition {
   suffix?: string;
   required?: boolean;
   disabled?: boolean;
+  /** Force the compact stacked-label layout on or off. Defaults to the control type. */
+  compact?: boolean;
   options?: BonaFieldOption[];
   firstNameLabel?: string;
   lastNameLabel?: string;

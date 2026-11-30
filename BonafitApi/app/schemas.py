@@ -7,6 +7,7 @@ from app.booking import to_utc_iso
 from app.roles import UserRole
 
 SaleKind = Literal["none", "percent", "amount"]
+ClientSex = Literal["female", "male", "other"]
 DiscountKind = Literal["percent", "amount"]
 AppointmentStatus = Literal["pending", "confirmed", "completed", "cancelled"]
 FormQuestionType = Literal[
@@ -64,6 +65,8 @@ class ClientOut(BaseModel):
     lastName: str
     email: EmailStr
     phone: str
+    birthdate: date | None = None
+    sex: ClientSex | None = None
     notes: str = ""
     instantConfirm: bool = False
     temporaryPassword: str | None = None
@@ -75,8 +78,16 @@ class ClientWrite(BaseModel):
     lastName: str = Field(min_length=1)
     email: EmailStr
     phone: str = ""
+    birthdate: date | None = None
+    sex: ClientSex | None = None
     notes: str = ""
     instantConfirm: bool = False
+
+    @model_validator(mode="after")
+    def valid_birthdate(self) -> Self:
+        if self.birthdate is not None and self.birthdate > date.today():
+            raise ValueError("birthdate cannot be in the future")
+        return self
 
 
 class AuthUserOut(BaseModel):

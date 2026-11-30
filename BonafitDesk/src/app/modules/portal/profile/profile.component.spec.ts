@@ -31,6 +31,8 @@ describe('ProfileComponent', () => {
     lastName: 'Lopez',
     email: 'marina.lopez@example.com',
     phone: '+34000000001',
+    birthdate: '1992-04-18',
+    sex: 'female',
     notes: '',
     instantConfirm: true,
   };
@@ -94,6 +96,8 @@ describe('ProfileComponent', () => {
       lastName: 'Lopez',
       email: 'marina.lopez@example.com',
       phone: '+34000000001',
+      birthdate: '1992-04-18',
+      sex: 'female',
       notes: '',
       instantConfirm: true,
     });

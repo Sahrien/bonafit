@@ -95,6 +95,8 @@ class ClientService:
                 last_name=payload.lastName.strip(),
                 email=email,
                 phone=payload.phone.strip(),
+                birthdate=payload.birthdate,
+                sex=payload.sex,
                 notes=payload.notes,
                 instant_confirm=payload.instantConfirm,
             )
@@ -135,6 +137,8 @@ class ClientService:
             client.last_name = payload.lastName.strip()
             client.email = email
             client.phone = payload.phone.strip()
+            client.birthdate = payload.birthdate
+            client.sex = payload.sex
             client.notes = payload.notes
             client.instant_confirm = payload.instantConfirm
             account = db.scalar(select(User).where(User.client_id == client.id))

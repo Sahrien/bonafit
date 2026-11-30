@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from unittest import mock
 
 from fastapi.testclient import TestClient
@@ -14,6 +14,8 @@ CLIENT = ClientOut(
     lastName="Lopez",
     email="marina.lopez@example.com",
     phone="+34000000001",
+    birthdate=date(1992, 4, 18),
+    sex="female",
     notes="knee",
 )
 
@@ -25,6 +27,8 @@ def test_list_clients() -> None:
         response = http.get("/clients", headers=AUTH)
     assert response.status_code == 200
     assert response.json()[0]["firstName"] == "Marina"
+    assert response.json()[0]["birthdate"] == "1992-04-18"
+    assert response.json()[0]["sex"] == "female"
     clients.list_clients.assert_called_once()
 
 
@@ -44,6 +48,23 @@ def test_create_client() -> None:
         )
     assert response.status_code == 200
     clients.create_client.assert_called_once()
+
+
+def test_create_client_rejects_future_birthdate() -> None:
+    clients = mock.Mock(spec=ClientService)
+    with api(clients=clients) as http:
+        response = http.post(
+            "/clients",
+            json={
+                "firstName": "Marina",
+                "lastName": "Lopez",
+                "email": "marina.lopez@example.com",
+                "birthdate": "2999-01-01",
+            },
+            headers=AUTH,
+        )
+    assert response.status_code == 422
+    clients.create_client.assert_not_called()
 
 
 def test_contract_bono() -> None:

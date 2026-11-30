@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from app.database import Database
@@ -78,6 +80,34 @@ def test_client_update_keeps_email_and_notes(
     assert stored.email == "marina.lopez@example.com"
     assert stored.notes == "knee"
     assert stored.firstName == "Marina"
+
+
+def test_admin_update_stores_birthdate_and_sex(
+    client_service: ClientService, db: Database
+) -> None:
+    add_client(db)
+    updated = client_service.update_client(
+        "client-1",
+        _write(birthdate=date(1990, 5, 17), sex="other"),
+        admin_user(),
+    )
+    assert updated.birthdate == date(1990, 5, 17)
+    assert updated.sex == "other"
+
+
+def test_client_update_keeps_birthdate_and_sex(
+    client_service: ClientService, db: Database, password_hash: str
+) -> None:
+    add_client(db, birthdate=date(1990, 5, 17), sex="female")
+    add_user(db, password_hash)
+    client_service.update_client(
+        "client-1",
+        _write(birthdate=None, sex=None),
+        client_user(),
+    )
+    stored = client_service.get_client("client-1", admin_user())
+    assert stored.birthdate == date(1990, 5, 17)
+    assert stored.sex == "female"
 
 
 def test_session_balance_sums_all_services(client_service: ClientService, db: Database) -> None:

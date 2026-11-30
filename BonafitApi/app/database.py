@@ -132,6 +132,23 @@ def _flatten_legacy_categories(engine: Engine) -> None:
         )
 
 
+def _ensure_client_profile(engine: Engine) -> None:
+    inspector = inspect(engine)
+    if "clients" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("clients")}
+    statements: list[str] = []
+    if "birthdate" not in columns:
+        statements.append("ALTER TABLE clients ADD COLUMN birthdate DATE")
+    if "sex" not in columns:
+        statements.append("ALTER TABLE clients ADD COLUMN sex VARCHAR(20)")
+    if not statements:
+        return
+    with engine.begin() as connection:
+        for statement in statements:
+            connection.execute(text(statement))
+
+
 def _ensure_appointment_notes(engine: Engine) -> None:
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
@@ -231,6 +248,7 @@ def _ensure_runtime_schema(engine: Engine) -> None:
     import app.models  # noqa: F401
 
     Base.metadata.create_all(engine)
+    _ensure_client_profile(engine)
     _ensure_appointment_notes(engine)
     _ensure_trainer_concurrent_capacity(engine)
     _ensure_user_language(engine)

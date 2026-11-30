@@ -40,6 +40,8 @@ describe('ClientsApiService', () => {
       lastName: 'Costa',
       email: 'nia.costa@example.com',
       phone: '+34000000009',
+      birthdate: null,
+      sex: null,
       notes: '',
       instantConfirm: false,
     };
@@ -57,6 +59,8 @@ describe('ClientsApiService', () => {
       lastName: 'Lopez',
       email: 'marina.lopez@example.com',
       phone: '+34000000001',
+      birthdate: '1992-04-18',
+      sex: 'female',
       notes: 'updated',
       instantConfirm: true,
     };

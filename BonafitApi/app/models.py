@@ -48,6 +48,8 @@ class Client(Base):
     last_name: Mapped[str] = mapped_column(String(120), nullable=False)
     email: Mapped[str] = mapped_column(String(200), unique=True, nullable=False)
     phone: Mapped[str] = mapped_column(String(40), nullable=False)
+    birthdate: Mapped[date | None] = mapped_column(Date)
+    sex: Mapped[str | None] = mapped_column(String(20))
     notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
     instant_confirm: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 

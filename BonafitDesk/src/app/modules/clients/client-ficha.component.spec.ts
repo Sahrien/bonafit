@@ -125,6 +125,8 @@ describe('ClientFichaComponent', () => {
     expect(text).toContain(CLIENTS_LITERALS.fichaTitle);
     expect(text).toContain(CLIENTS_LITERALS.firstName);
     expect(text).toContain(CLIENTS_LITERALS.lastName);
+    expect(text).toContain(CLIENTS_LITERALS.birthdate);
+    expect(text).toContain(CLIENTS_LITERALS.sex);
     expect(text).toContain(CLIENTS_LITERALS.email);
     expect(text).toContain(CLIENTS_LITERALS.phone);
     expect(text).toContain(CLIENTS_LITERALS.notes);
@@ -272,6 +274,67 @@ describe('ClientFichaComponent', () => {
     expect(toast.success).toHaveBeenCalledWith(CLIENTS_LITERALS.saved);
   });
 
+  it('sends birthdate and sex with the client', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onSubmit({
+      firstName: 'Marina',
+      lastName: 'Lopez',
+      birthdate: '1990-05-17',
+      sex: 'other',
+      email: 'marina.lopez@example.com',
+      phone: '+34000000001',
+      notes: '',
+      instantConfirm: 'true',
+    });
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(clientsApi.updateClient).toHaveBeenCalledWith(
+      'client-1',
+      jasmine.objectContaining({ birthdate: '1990-05-17', sex: 'other' }),
+    );
+  });
+
+  it('rejects a future birthdate', async () => {
+    const toast = TestBed.inject(BonaToast) as jasmine.SpyObj<BonaToast>;
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onSubmit({
+      firstName: 'Marina',
+      lastName: 'Lopez',
+      birthdate: '2999-01-01',
+      sex: 'female',
+      email: 'marina.lopez@example.com',
+      phone: '+34000000001',
+      notes: '',
+      instantConfirm: 'true',
+    });
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(clientsApi.updateClient).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(CLIENTS_LITERALS.errorBirthdate);
+  });
+
+  it('renders the phone field with a floating label and no page subtitle', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    const field = component.fields().find((item) => item.key === 'phone');
+    expect(field?.type).toBe('tel');
+    expect(field?.compact).toBeFalse();
+
+    const element = harness.routeNativeElement;
+    expect(element?.textContent).not.toContain(CLIENTS_LITERALS.subtitle);
+    const prompts = Array.from(element?.querySelectorAll('.bona-input__prompt') ?? []).map((item) =>
+      item.textContent?.trim(),
+    );
+    expect(prompts).not.toContain(CLIENTS_LITERALS.phone);
+  });
+
   it('creates a client with an empty phone', async () => {
     const toast = TestBed.inject(BonaToast) as jasmine.SpyObj<BonaToast>;
     clientsApi.createClient.and.returnValue(of({ ...MOCK_CLIENTS[0], id: 'client-new', phone: '' }));
@@ -292,6 +355,8 @@ describe('ClientFichaComponent', () => {
     expect(clientsApi.createClient).toHaveBeenCalledWith({
       firstName: 'Nia',
       lastName: 'Costa',
+      birthdate: null,
+      sex: null,
       email: 'nia.costa@example.com',
       phone: '',
       notes: '',

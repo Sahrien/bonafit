@@ -72,6 +72,17 @@ describe('BonaFieldComponent', () => {
     expect(getComputedStyle(suffix).paddingRight).not.toBe('0px');
   });
 
+  it('can float the label of a compact input type', () => {
+    fixture = createField({ key: 'phone', label: 'Teléfono', type: 'tel' });
+    expect(fixture.nativeElement.querySelector('.bona-input__prompt')?.textContent).toContain(
+      'Teléfono',
+    );
+
+    fixture = createField({ key: 'phone2', label: 'Teléfono', type: 'tel', compact: false });
+    expect(fixture.nativeElement.querySelector('.bona-input__prompt')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Teléfono');
+  });
+
   it('renders select options from the field definition', () => {
     fixture = createField({
       key: 'trainerId',

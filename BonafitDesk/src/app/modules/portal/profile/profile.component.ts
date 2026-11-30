@@ -5,7 +5,7 @@ import { BonaFieldDefinition } from '../../../components/bona-field/bona-field.d
 import { BonaFormComponent, BonaFormValue } from '../../../components/bona-form/bona-form.component';
 import { BonaPageComponent } from '../../../components/bona-page/bona-page.component';
 import { injectI18n } from '../../../core/i18n/inject-i18n';
-import { ClientDto, ClientWriteDto } from '../../../models/client.dto';
+import { ClientDto, ClientSex, ClientWriteDto } from '../../../models/client.dto';
 import { AuthApiService } from '../../../services/auth-api.service';
 import { ClientsApiService } from '../../../services/clients-api.service';
 
@@ -41,6 +41,8 @@ export class ProfileComponent {
 
   private clientId = '';
   private instantConfirm = false;
+  private birthdate: string | null = null;
+  private sex: ClientSex | null = null;
 
   constructor() {
     this.auth
@@ -63,6 +65,8 @@ export class ProfileComponent {
         next: (client) => {
           this.formValue.set(this.toFormValue(client));
           this.instantConfirm = client.instantConfirm;
+          this.birthdate = client.birthdate;
+          this.sex = client.sex;
           this.loading.set(false);
         },
         error: () => {
@@ -105,6 +109,8 @@ export class ProfileComponent {
     return {
       firstName: value['firstName'] ?? '',
       lastName: value['lastName'] ?? '',
+      birthdate: this.birthdate,
+      sex: this.sex,
       email: value['email'] ?? '',
       phone: value['phone'] ?? '',
       notes: value['notes'] ?? '',

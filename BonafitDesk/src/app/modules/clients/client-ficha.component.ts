@@ -30,7 +30,7 @@ import { AppointmentDto, AppointmentStatus, AppointmentWriteDto } from '../../mo
 import { BonoDto } from '../../models/bono.dto';
 import { ClientBonoDto, ClientBonoPatchDto, ContractBonoDto } from '../../models/client-bono.dto';
 import { ClientCouponDto, ClientCouponWriteDto } from '../../models/client-coupon.dto';
-import { ClientDto, ClientWriteDto } from '../../models/client.dto';
+import { ClientDto, ClientSex, ClientWriteDto } from '../../models/client.dto';
 import { ServiceDto } from '../../models/service.dto';
 import { TrainerDto } from '../../models/trainer.dto';
 import { CalendarApiService } from '../../services/calendar-api.service';
@@ -62,6 +62,8 @@ const GIFT_SINGLE = 'single';
 const EMPTY_FORM: BonaFormValue = {
   firstName: '',
   lastName: '',
+  birthdate: '',
+  sex: '',
   email: '',
   phone: '',
   notes: '',
@@ -137,8 +139,20 @@ export class ClientFichaComponent {
   readonly fields = computed<BonaFieldDefinition[]>(() => [
     { key: 'firstName', label: this.literals.firstName, type: 'text', required: true },
     { key: 'lastName', label: this.literals.lastName, type: 'text', required: true },
-    { key: 'email', label: this.literals.email, type: 'email', required: true, hint: this.literals.emailHint },
-    { key: 'phone', label: this.literals.phone, type: 'tel' },
+    { key: 'birthdate', label: this.literals.birthdate, type: 'date', autocomplete: 'bday' },
+    {
+      key: 'sex',
+      label: this.literals.sex,
+      type: 'select',
+      options: [
+        { value: '', label: this.literals.sexUnset },
+        { value: 'female', label: this.literals.sexFemale },
+        { value: 'male', label: this.literals.sexMale },
+        { value: 'other', label: this.literals.sexOther },
+      ],
+    },
+    { key: 'email', label: this.literals.email, type: 'email', required: true, hint: this.literals.emailHint, autocomplete: 'email' },
+    { key: 'phone', label: this.literals.phone, type: 'tel', compact: false, autocomplete: 'tel' },
     { key: 'notes', label: this.literals.notes, type: 'textarea' },
     {
       key: 'instantConfirm',
@@ -865,6 +879,8 @@ export class ClientFichaComponent {
     return {
       firstName: client.firstName,
       lastName: client.lastName,
+      birthdate: client.birthdate ?? '',
+      sex: client.sex ?? '',
       email: client.email,
       phone: client.phone,
       notes: client.notes,
@@ -884,13 +900,24 @@ export class ClientFichaComponent {
       this.toast.error(this.literals.errorEmail);
       return null;
     }
+    const birthdate = (value['birthdate'] ?? '').trim();
+    if (birthdate && birthdate > new Date().toISOString().slice(0, 10)) {
+      this.toast.error(this.literals.errorBirthdate);
+      return null;
+    }
     return {
       firstName,
       lastName,
+      birthdate: birthdate || null,
+      sex: this.toClientSex(value['sex']),
       email,
       phone: (value['phone'] ?? '').trim(),
       notes: (value['notes'] ?? '').trim(),
       instantConfirm: value['instantConfirm'] === 'true',
     };
+  }
+
+  private toClientSex(value: string | undefined): ClientSex | null {
+    return value === 'female' || value === 'male' || value === 'other' ? value : null;
   }
 }

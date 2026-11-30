@@ -61,6 +61,8 @@ def seed_if_empty(db: Session) -> None:
         last_name="Lopez",
         email="marina.lopez@example.com",
         phone="+34000000001",
+        birthdate=date(1992, 4, 18),
+        sex="female",
         notes="",
         instant_confirm=True,
     )
@@ -70,6 +72,8 @@ def seed_if_empty(db: Session) -> None:
         last_name="Nieto",
         email="pablo.nieto@example.com",
         phone="+34000000002",
+        birthdate=date(1989, 11, 2),
+        sex="male",
         notes="knee",
         instant_confirm=False,
     )
@@ -79,6 +83,8 @@ def seed_if_empty(db: Session) -> None:
         last_name="Vega",
         email="iris.vega@example.com",
         phone="+34000000003",
+        birthdate=date(1996, 7, 25),
+        sex="female",
         notes="",
         instant_confirm=False,
     )
