@@ -42,10 +42,11 @@ import { LanguageService } from '../../core/i18n/language.service';
 
 const NEW_CLIENT_ID = 'new';
 
-const EMPTY_GIFT: BonaFormValue = {
+const EMPTY_ASSIGN: BonaFormValue = {
   serviceId: '',
   kind: 'pack',
   bonoId: '',
+  isGift: 'false',
 };
 
 const EMPTY_COUPON: BonaFormValue = {
@@ -56,8 +57,8 @@ const EMPTY_COUPON: BonaFormValue = {
   bonoId: '',
 };
 
-const GIFT_PACK = 'pack';
-const GIFT_SINGLE = 'single';
+const ASSIGN_PACK = 'pack';
+const ASSIGN_SINGLE = 'single';
 
 const EMPTY_FORM: BonaFormValue = {
   firstName: '',
@@ -107,10 +108,10 @@ export class ClientFichaComponent {
   readonly saving = signal(false);
   readonly temporaryPassword = signal('');
   readonly bonoFormOpen = signal(false);
-  readonly giftFormOpen = signal(false);
+  readonly assignFormOpen = signal(false);
   readonly couponFormOpen = signal(false);
   readonly bonoForm = signal<BonaFormValue>({ remainingSessions: '', expiresAt: '' });
-  readonly giftForm = signal<BonaFormValue>({ ...EMPTY_GIFT });
+  readonly assignForm = signal<BonaFormValue>({ ...EMPTY_ASSIGN });
   readonly couponForm = signal<BonaFormValue>({ ...EMPTY_COUPON });
   readonly sessionNoteFormOpen = signal(false);
   readonly sessionNoteForm = signal<BonaFormValue>({ notes: '' });
@@ -243,9 +244,9 @@ export class ClientFichaComponent {
       }),
   );
 
-  readonly giftFields = computed((): BonaFieldDefinition[] => {
-    const serviceId = this.giftForm()['serviceId'] ?? '';
-    const kind = this.giftForm()['kind'] ?? GIFT_PACK;
+  readonly assignFields = computed((): BonaFieldDefinition[] => {
+    const serviceId = this.assignForm()['serviceId'] ?? '';
+    const kind = this.assignForm()['kind'] ?? ASSIGN_PACK;
     const fields: BonaFieldDefinition[] = [
       {
         key: 'serviceId',
@@ -258,16 +259,16 @@ export class ClientFichaComponent {
       },
       {
         key: 'kind',
-        label: this.literals.giftKind,
+        label: this.literals.assignKind,
         type: 'select',
         required: true,
         options: [
-          { value: GIFT_PACK, label: this.literals.giftPack },
-          { value: GIFT_SINGLE, label: this.literals.giftSingle },
+          { value: ASSIGN_PACK, label: this.literals.assignPack },
+          { value: ASSIGN_SINGLE, label: this.literals.assignSingle },
         ],
       },
     ];
-    if (kind === GIFT_PACK) {
+    if (kind === ASSIGN_PACK) {
       fields.push({
         key: 'bonoId',
         label: this.literals.bono,
@@ -276,6 +277,15 @@ export class ClientFichaComponent {
         options: this.bonos()
           .filter((bono) => bono.serviceId === serviceId)
           .map((bono) => ({ value: bono.id, label: bono.name })),
+      });
+      fields.push({
+        key: 'isGift',
+        label: this.literals.giftOption,
+        type: 'select',
+        options: [
+          { value: 'false', label: this.literals.no },
+          { value: 'true', label: this.literals.yes },
+        ],
       });
     }
     return fields;
@@ -422,30 +432,33 @@ export class ClientFichaComponent {
       });
   }
 
-  onGiftFormChange(value: BonaFormValue): void {
-    const previousService = this.giftForm()['serviceId'] ?? '';
+  onAssignFormChange(value: BonaFormValue): void {
+    const previousService = this.assignForm()['serviceId'] ?? '';
     const nextService = value['serviceId'] ?? '';
     if (nextService !== previousService) {
-      this.giftForm.set({ ...value, bonoId: '' });
+      this.assignForm.set({ ...value, bonoId: '' });
       return;
     }
-    this.giftForm.set(value);
+    this.assignForm.set(value);
   }
 
-  onGiftSubmit(value: BonaFormValue): void {
-    const payload = this.toGiftPayload(value);
+  onAssignSubmit(value: BonaFormValue): void {
+    const payload = this.toAssignPayload(value);
     if (!payload) {
       return;
     }
-    const kind = value['kind'] ?? GIFT_PACK;
+    const kind = value['kind'] ?? ASSIGN_PACK;
+    const isGift = payload.isGift === true;
     this.confirm
       .open({
-        title: this.literals.confirmGiftTitle,
+        title: this.literals.confirmAssignTitle,
         message:
-          kind === GIFT_SINGLE
-            ? this.literals.confirmGiftSingleMessage
-            : this.literals.confirmGiftPackMessage,
-        confirmLabel: this.literals.gift,
+          kind === ASSIGN_SINGLE
+            ? this.literals.confirmAssignSingleMessage
+            : isGift
+              ? this.literals.confirmAssignPackGiftMessage
+              : this.literals.confirmAssignPackMessage,
+        confirmLabel: this.literals.assignBono,
       })
       .pipe(
         filter((ok) => ok),
@@ -454,12 +467,12 @@ export class ClientFichaComponent {
       )
       .subscribe({
         next: () => {
-          this.toast.success(this.literals.gifted);
-          this.giftForm.set({ ...EMPTY_GIFT, serviceId: value['serviceId'] ?? '' });
-          this.giftFormOpen.set(false);
+          this.toast.success(isGift ? this.literals.gifted : this.literals.assigned);
+          this.assignForm.set({ ...EMPTY_ASSIGN, serviceId: value['serviceId'] ?? '' });
+          this.assignFormOpen.set(false);
           this.loadBonos(payload.clientId);
         },
-        error: (error) => this.toast.error(this.giftErrorMessage(error)),
+        error: (error) => this.toast.error(this.assignErrorMessage(error)),
       });
   }
 
@@ -581,20 +594,20 @@ export class ClientFichaComponent {
     this.editingBonoId.set(null);
   }
 
-  onOpenGift(): void {
-    this.giftFormOpen.set(true);
+  onOpenAssign(): void {
+    this.assignFormOpen.set(true);
     this.couponFormOpen.set(false);
     this.bonoFormOpen.set(false);
   }
 
-  onCancelGift(): void {
-    this.giftFormOpen.set(false);
-    this.giftForm.set({ ...EMPTY_GIFT });
+  onCancelAssign(): void {
+    this.assignFormOpen.set(false);
+    this.assignForm.set({ ...EMPTY_ASSIGN });
   }
 
   onOpenCouponGift(): void {
     this.couponFormOpen.set(true);
-    this.giftFormOpen.set(false);
+    this.assignFormOpen.set(false);
   }
 
   onCancelCouponGift(): void {
@@ -680,20 +693,20 @@ export class ClientFichaComponent {
             this.toast.error(this.literals.errorAssigned);
             return;
           }
-          this.toast.error(this.literals.giftError);
+          this.toast.error(this.literals.assignError);
         },
       });
   }
 
   private load(id: string): void {
     this.bonoFormOpen.set(false);
-    this.giftFormOpen.set(false);
+    this.assignFormOpen.set(false);
     this.couponFormOpen.set(false);
     this.sessionNoteFormOpen.set(false);
     this.historyOpen.set(false);
     this.historyLoadedFor.set(null);
     this.appointments.set([]);
-    this.giftForm.set({ ...EMPTY_GIFT });
+    this.assignForm.set({ ...EMPTY_ASSIGN });
     this.couponForm.set({ ...EMPTY_COUPON });
     if (!id || id === NEW_CLIENT_ID) {
       this.formValue.set({ ...EMPTY_FORM });
@@ -849,7 +862,7 @@ export class ClientFichaComponent {
     return bono?.name ?? row.bonoId;
   }
 
-  private giftErrorMessage(error: unknown): string {
+  private assignErrorMessage(error: unknown): string {
     if (error instanceof ApiBusinessError) {
       const key = `clients.errors.${error.code}`;
       const translated = this.translate.instant(key);
@@ -857,21 +870,21 @@ export class ClientFichaComponent {
         return translated;
       }
     }
-    return this.literals.giftError;
+    return this.literals.assignError;
   }
 
-  private toGiftPayload(value: BonaFormValue): ContractBonoDto | null {
+  private toAssignPayload(value: BonaFormValue): ContractBonoDto | null {
     const clientId = this.clientId();
     if (!clientId || this.isNew()) {
       return null;
     }
     const serviceId = (value['serviceId'] ?? '').trim();
-    const kind = value['kind'] ?? GIFT_PACK;
+    const kind = value['kind'] ?? ASSIGN_PACK;
     if (!serviceId) {
       this.toast.error(this.literals.errorRequired);
       return null;
     }
-    if (kind === GIFT_SINGLE) {
+    if (kind === ASSIGN_SINGLE) {
       return { clientId, serviceId, remainingSessions: 1, isGift: true };
     }
     const bonoId = (value['bonoId'] ?? '').trim();
@@ -879,7 +892,7 @@ export class ClientFichaComponent {
       this.toast.error(this.literals.errorRequired);
       return null;
     }
-    return { clientId, bonoId, isGift: true };
+    return { clientId, bonoId, isGift: value['isGift'] === 'true' };
   }
 
   private toFormValue(client: ClientDto): BonaFormValue {

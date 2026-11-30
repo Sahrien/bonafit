@@ -35,10 +35,10 @@
   </section>
 
   @if (!isNew()) {
-    <section class="page-section" [class.page-section--save]="bonoFormOpen() || giftFormOpen()">
+    <section class="page-section" [class.page-section--save]="bonoFormOpen() || assignFormOpen()">
       <header class="page-section__header">
         <h2>{{ literals.assignedTitle }}</h2>
-        <app-bona-button [text]="literals.gift" (action)="onOpenGift()" />
+        <app-bona-button [text]="literals.assignBono" (action)="onOpenAssign()" />
       </header>
       <app-bona-grid
         [data]="bonoRows()"
@@ -64,22 +64,22 @@
           <app-bona-button [text]="literals.save" (action)="onSaveBono(bonoForm())" />
         </div>
       }
-      @if (giftFormOpen()) {
+      @if (assignFormOpen()) {
         <div class="page-section__form">
           <app-bona-form
-            [fields]="giftFields()"
-            [value]="giftForm()"
+            [fields]="assignFields()"
+            [value]="assignForm()"
             [showSubmit]="false"
             actionsAlign="start"
-            (valueChange)="onGiftFormChange($event)"
-            (submitted)="onGiftSubmit($event)" />
+            (valueChange)="onAssignFormChange($event)"
+            (submitted)="onAssignSubmit($event)" />
         </div>
         <div class="page-section__save">
           <app-bona-button
             [text]="literals.close"
             variant="secondary"
-            (action)="onCancelGift()" />
-          <app-bona-button [text]="literals.gift" (action)="onGiftSubmit(giftForm())" />
+            (action)="onCancelAssign()" />
+          <app-bona-button [text]="literals.assignBono" (action)="onAssignSubmit(assignForm())" />
         </div>
       }
     </section>

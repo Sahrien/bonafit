@@ -157,7 +157,7 @@ describe('ClientFichaComponent', () => {
     expect(saveBar?.textContent).not.toContain(CLIENTS_LITERALS.deleteClient);
   });
 
-  it('lists assigned bonos and the gift form', async () => {
+  it('lists assigned bonos and the assign form', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
 
@@ -167,9 +167,10 @@ describe('ClientFichaComponent', () => {
     expect(text).toContain(CLIENTS_LITERALS.assignedTitle);
     expect(text).toContain('Entrenamiento personal');
     expect(text).toContain('pack-10');
-    expect(text).toContain(CLIENTS_LITERALS.gift);
+    expect(text).toContain(CLIENTS_LITERALS.assignBono);
     const assignedHeader = harness.routeNativeElement?.querySelectorAll('.page-section__header')[0];
-    expect(assignedHeader?.textContent).toContain(CLIENTS_LITERALS.gift);
+    expect(assignedHeader?.querySelector('h2')?.textContent?.trim()).toBe('Bonos');
+    expect(assignedHeader?.textContent).toContain(CLIENTS_LITERALS.assignBono);
   });
 
   it('hides assigned packs with no remaining sessions', async () => {
@@ -498,14 +499,34 @@ describe('ClientFichaComponent', () => {
     expect(text).not.toContain('pack-10');
   });
 
-  it('gifts a catalog pack to the client', async () => {
+  it('assigns a catalog pack as a sale by default', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
 
-    component.onGiftSubmit({
+    component.onAssignSubmit({
       serviceId: 'svc-ep',
       kind: 'pack',
       bonoId: 'bono-ep-5',
+    });
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(clientsApi.contractBono).toHaveBeenCalledWith({
+      clientId: 'client-1',
+      bonoId: 'bono-ep-5',
+      isGift: false,
+    });
+  });
+
+  it('assigns a catalog pack as a gift when asked', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onAssignSubmit({
+      serviceId: 'svc-ep',
+      kind: 'pack',
+      bonoId: 'bono-ep-5',
+      isGift: 'true',
     });
     harness.fixture.detectChanges();
     await harness.fixture.whenStable();
@@ -521,7 +542,7 @@ describe('ClientFichaComponent', () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
 
-    component.onGiftSubmit({
+    component.onAssignSubmit({
       serviceId: 'svc-ep',
       kind: 'single',
       bonoId: '',
@@ -537,14 +558,14 @@ describe('ClientFichaComponent', () => {
     });
   });
 
-  it('shows the api reason when gifting fails', async () => {
+  it('shows the api reason when assigning fails', async () => {
     clientsApi.contractBono.and.returnValue(
       throwError(() => new ApiBusinessError('booking.serviceInactive')),
     );
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
 
-    component.onGiftSubmit({
+    component.onAssignSubmit({
       serviceId: 'svc-ep',
       kind: 'single',
       bonoId: '',
