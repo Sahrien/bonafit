@@ -145,6 +145,10 @@ export class CatalogoComponent {
 
     for (const service of services) {
       for (const bono of bonos.filter((row) => row.serviceId === service.id)) {
+        // Single sessions and internal gift packs are assigned by admins only.
+        if (bono.sessionCount === 1 || bono.giftOnly) {
+          continue;
+        }
         const coupon = bestCoupon(
           coupons,
           service.id,

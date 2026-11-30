@@ -278,14 +278,23 @@ export class ClientFichaComponent {
           .filter((bono) => bono.serviceId === serviceId)
           .map((bono) => ({ value: bono.id, label: bono.name })),
       });
+    }
+    fields.push({
+      key: 'isGift',
+      label: this.literals.giftOption,
+      type: 'select',
+      options: [
+        { value: 'false', label: this.literals.no },
+        { value: 'true', label: this.literals.yes },
+      ],
+    });
+    if (kind === ASSIGN_SINGLE && this.assignForm()['isGift'] !== 'true') {
       fields.push({
-        key: 'isGift',
-        label: this.literals.giftOption,
-        type: 'select',
-        options: [
-          { value: 'false', label: this.literals.no },
-          { value: 'true', label: this.literals.yes },
-        ],
+        key: 'price',
+        label: this.literals.singlePrice,
+        type: 'number',
+        required: true,
+        suffix: '€',
       });
     }
     return fields;
@@ -433,10 +442,18 @@ export class ClientFichaComponent {
   }
 
   onAssignFormChange(value: BonaFormValue): void {
-    const previousService = this.assignForm()['serviceId'] ?? '';
+    const previous = this.assignForm();
+    const previousService = previous['serviceId'] ?? '';
     const nextService = value['serviceId'] ?? '';
-    if (nextService !== previousService) {
-      this.assignForm.set({ ...value, bonoId: '' });
+    const previousKind = previous['kind'] ?? ASSIGN_PACK;
+    const nextKind = value['kind'] ?? ASSIGN_PACK;
+    if (nextService !== previousService || nextKind !== previousKind) {
+      const service = this.services().find((item) => item.id === nextService);
+      const price =
+        nextKind === ASSIGN_SINGLE && service?.singleSessionPrice != null
+          ? String(service.singleSessionPrice)
+          : '';
+      this.assignForm.set({ ...value, bonoId: '', price });
       return;
     }
     this.assignForm.set(value);
@@ -454,7 +471,9 @@ export class ClientFichaComponent {
         title: this.literals.confirmAssignTitle,
         message:
           kind === ASSIGN_SINGLE
-            ? this.literals.confirmAssignSingleMessage
+            ? isGift
+              ? this.literals.confirmAssignSingleMessage
+              : this.literals.confirmAssignSinglePaidMessage
             : isGift
               ? this.literals.confirmAssignPackGiftMessage
               : this.literals.confirmAssignPackMessage,
@@ -885,7 +904,16 @@ export class ClientFichaComponent {
       return null;
     }
     if (kind === ASSIGN_SINGLE) {
-      return { clientId, serviceId, remainingSessions: 1, isGift: true };
+      const isGift = value['isGift'] === 'true';
+      if (isGift) {
+        return { clientId, serviceId, remainingSessions: 1, isGift: true };
+      }
+      const price = parseAmount(value['price'] ?? '');
+      if (Number.isNaN(price) || price <= 0) {
+        this.toast.error(this.literals.errorRequired);
+        return null;
+      }
+      return { clientId, serviceId, remainingSessions: 1, isGift: false, price };
     }
     const bonoId = (value['bonoId'] ?? '').trim();
     if (!bonoId) {
@@ -940,4 +968,9 @@ export class ClientFichaComponent {
   private toClientSex(value: string | undefined): ClientSex | null {
     return value === 'female' || value === 'male' || value === 'other' ? value : null;
   }
+}
+
+function parseAmount(raw: string): number {
+  const normalized = raw.trim().replace(',', '.');
+  return normalized === '' ? Number.NaN : Number(normalized);
 }

@@ -186,29 +186,39 @@ class ClientService:
                 raise NotFoundError("service", bono.service_id)
             if not service.active:
                 raise BusinessError("booking.serviceInactive")
+            if user.role == UserRole.CLIENT and bono.session_count == 1:
+                raise BusinessError("booking.singleSessionAdminOnly")
             remaining = bono.session_count
-            is_gift = user.role == UserRole.ADMIN and payload.isGift
-            if (
-                user.role == UserRole.ADMIN
-                and payload.bonoId is None
-                and payload.serviceId
-            ):
-                remaining = payload.remainingSessions or 1
-                is_gift = True
-            list_price = float(bono.price)
             coupon = None
-            paid_price = 0.0 if is_gift else list_price
-            if not is_gift:
-                coupon = _resolve_contract_coupon(db, payload, client.id, service.id, bono.id, list_price, service)
-                priced = priced_offer(
-                    list_price,
-                    getattr(service, "sale_kind", None),
-                    float(getattr(service, "sale_value", 0) or 0),
-                    coupon,
-                )
-                paid_price = priced.paid_price
-                if coupon is not None:
-                    coupon.used_at = datetime.now(UTC)
+            single_assignment = (
+                user.role == UserRole.ADMIN and payload.bonoId is None and bool(payload.serviceId)
+            )
+            if single_assignment:
+                remaining = payload.remainingSessions or 1
+                is_gift = payload.isGift
+                if is_gift:
+                    list_price = 0.0
+                    paid_price = 0.0
+                else:
+                    list_price = _single_session_price(payload, service)
+                    paid_price = list_price
+            else:
+                is_gift = user.role == UserRole.ADMIN and payload.isGift
+                list_price = float(bono.price)
+                paid_price = 0.0 if is_gift else list_price
+                if not is_gift:
+                    coupon = _resolve_contract_coupon(
+                        db, payload, client.id, service.id, bono.id, list_price, service
+                    )
+                    priced = priced_offer(
+                        list_price,
+                        getattr(service, "sale_kind", None),
+                        float(getattr(service, "sale_value", 0) or 0),
+                        coupon,
+                    )
+                    paid_price = priced.paid_price
+                    if coupon is not None:
+                        coupon.used_at = datetime.now(UTC)
             row = ClientBono(
                 client_id=client.id,
                 bono_id=bono.id,
@@ -356,6 +366,15 @@ def _resolve_contract_bono(db: Session, payload: ContractBono, user: CurrentUser
     if service is None:
         raise NotFoundError("service", payload.serviceId)
     return catalog_bono_for_service(db, service.id)
+
+
+def _single_session_price(payload: ContractBono, service: Service) -> float:
+    price = payload.price
+    if price is None and service.single_session_price is not None:
+        price = float(service.single_session_price)
+    if price is None or price <= 0:
+        raise BusinessError("booking.priceRequired")
+    return float(price)
 
 
 def catalog_bono_for_service(db: Session, service_id: str) -> Bono:

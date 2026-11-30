@@ -17,6 +17,7 @@ export interface ContractBonoDto {
   serviceId?: string;
   remainingSessions?: number;
   isGift?: boolean;
+  price?: number;
   couponId?: string;
 }
 

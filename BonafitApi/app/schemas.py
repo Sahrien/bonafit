@@ -224,6 +224,7 @@ class ContractBono(BaseModel):
     serviceId: str | None = None
     remainingSessions: int | None = Field(default=None, ge=1)
     isGift: bool = False
+    price: float | None = Field(default=None, gt=0)
     couponId: str | None = None
 
 
@@ -269,6 +270,54 @@ class ClientCouponBulkWrite(ClientCouponWrite):
     def valid_client_ids(self) -> Self:
         if self.clientIds is not None and not self.clientIds:
             raise ValueError("select at least one client")
+        return self
+
+
+class ClientEvolutionPhotoOut(BaseModel):
+    model_config = camel_config()
+    id: str
+    url: str
+    createdAt: IsoDateTime
+
+
+class ClientEvolutionOut(BaseModel):
+    model_config = camel_config()
+    id: str
+    clientId: str
+    date: date
+    weightKg: float | None = None
+    bodyFatPercent: float | None = None
+    muscleMassPercent: float | None = None
+    chestCm: float | None = None
+    waistCm: float | None = None
+    hipCm: float | None = None
+    armCm: float | None = None
+    thighCm: float | None = None
+    calfCm: float | None = None
+    notes: str = ""
+    photos: list[ClientEvolutionPhotoOut] = Field(default_factory=list)
+    createdAt: IsoDateTime
+    updatedAt: IsoDateTime
+
+
+class ClientEvolutionWrite(BaseModel):
+    model_config = camel_config()
+    date: date
+    weightKg: float | None = Field(default=None, gt=0, le=500)
+    bodyFatPercent: float | None = Field(default=None, ge=0, le=100)
+    muscleMassPercent: float | None = Field(default=None, ge=0, le=100)
+    chestCm: float | None = Field(default=None, gt=0, le=300)
+    waistCm: float | None = Field(default=None, gt=0, le=300)
+    hipCm: float | None = Field(default=None, gt=0, le=300)
+    armCm: float | None = Field(default=None, gt=0, le=300)
+    thighCm: float | None = Field(default=None, gt=0, le=300)
+    calfCm: float | None = Field(default=None, gt=0, le=300)
+    notes: str = ""
+
+    @model_validator(mode="after")
+    def valid_date(self) -> Self:
+        if self.date > date.today():
+            raise ValueError("evolution date cannot be in the future")
         return self
 
 

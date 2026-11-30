@@ -158,7 +158,7 @@ def test_admin_gifts_single_session_for_service(client_service: ClientService, d
     add_service(db)
     add_bono(db, session_count=10)
     gifted = client_service.contract_bono(
-        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
+        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1, isGift=True),
         admin_user(),
     )
     assert gifted.remainingSessions == 1
@@ -174,7 +174,7 @@ def test_admin_gift_prefers_single_session_catalog_bono(
     add_bono(db, id="bono-10", session_count=10)
     add_bono(db, id="bono-1", name="suelta", session_count=1)
     gifted = client_service.contract_bono(
-        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
+        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1, isGift=True),
         admin_user(),
     )
     assert gifted.bonoId == "bono-1"
@@ -194,13 +194,65 @@ def test_client_cannot_gift_single_session(client_service: ClientService, db: Da
     assert exc.value.code == "booking.bonoRequired"
 
 
+def test_client_cannot_contract_single_session_catalog_bono(
+    client_service: ClientService, db: Database
+) -> None:
+    add_client(db)
+    add_service(db)
+    add_bono(db, session_count=1)
+    with pytest.raises(BusinessError) as exc:
+        client_service.contract_bono(
+            ContractBono(clientId="client-1", bonoId="bono-1"),
+            client_user(),
+        )
+    assert exc.value.code == "booking.singleSessionAdminOnly"
+
+
+def test_admin_assigns_paid_single_session(client_service: ClientService, db: Database) -> None:
+    add_client(db)
+    add_service(db, single_session_price=45)
+    contracted = client_service.contract_bono(
+        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
+        admin_user(),
+    )
+    assert contracted.isGift is False
+    assert contracted.remainingSessions == 1
+    assert contracted.listPrice == 45
+    assert contracted.paidPrice == 45
+
+
+def test_admin_paid_single_session_requires_price(
+    client_service: ClientService, db: Database
+) -> None:
+    add_client(db)
+    add_service(db)
+    with pytest.raises(BusinessError) as exc:
+        client_service.contract_bono(
+            ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
+            admin_user(),
+        )
+    assert exc.value.code == "booking.priceRequired"
+
+
+def test_admin_paid_single_session_uses_explicit_price(
+    client_service: ClientService, db: Database
+) -> None:
+    add_client(db)
+    add_service(db, single_session_price=45)
+    contracted = client_service.contract_bono(
+        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1, price=30),
+        admin_user(),
+    )
+    assert contracted.paidPrice == 30
+
+
 def test_admin_gift_creates_hidden_single_session_bono(
     client_service: ClientService, db: Database
 ) -> None:
     add_client(db)
     add_service(db)
     gifted = client_service.contract_bono(
-        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
+        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1, isGift=True),
         admin_user(),
     )
     assert gifted.remainingSessions == 1

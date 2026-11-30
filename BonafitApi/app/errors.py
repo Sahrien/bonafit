@@ -44,6 +44,8 @@ BOOKING_ERROR_CODES = {
     "oneAppointment": "booking.oneAppointment",
     "serviceNotBookable": "booking.serviceNotBookable",
     "bonoRequired": "booking.bonoRequired",
+    "singleSessionAdminOnly": "booking.singleSessionAdminOnly",
+    "priceRequired": "booking.priceRequired",
     "expiredBono": "booking.expiredBono",
     "noSessions": "booking.noSessions",
     "invalidStatus": "booking.invalidStatus",

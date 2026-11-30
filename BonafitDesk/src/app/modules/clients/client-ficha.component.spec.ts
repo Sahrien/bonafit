@@ -546,6 +546,7 @@ describe('ClientFichaComponent', () => {
       serviceId: 'svc-ep',
       kind: 'single',
       bonoId: '',
+      isGift: 'true',
     });
     harness.fixture.detectChanges();
     await harness.fixture.whenStable();
@@ -555,6 +556,29 @@ describe('ClientFichaComponent', () => {
       serviceId: 'svc-ep',
       remainingSessions: 1,
       isGift: true,
+    });
+  });
+
+  it('assigns a paid single session', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onAssignSubmit({
+      serviceId: 'svc-ep',
+      kind: 'single',
+      bonoId: '',
+      isGift: 'false',
+      price: '45',
+    });
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(clientsApi.contractBono).toHaveBeenCalledWith({
+      clientId: 'client-1',
+      serviceId: 'svc-ep',
+      remainingSessions: 1,
+      isGift: false,
+      price: 45,
     });
   });
 
@@ -569,6 +593,7 @@ describe('ClientFichaComponent', () => {
       serviceId: 'svc-ep',
       kind: 'single',
       bonoId: '',
+      isGift: 'true',
     });
     harness.fixture.detectChanges();
     await harness.fixture.whenStable();

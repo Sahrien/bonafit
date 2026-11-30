@@ -125,7 +125,7 @@ describe('CatalogoComponent', () => {
 
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('pack-10');
-    expect(text).toContain('sesion-suelta');
+    expect(text).not.toContain('sesion-suelta');
     expect(fixture.nativeElement.querySelector('button[mat-icon-button]')).toBeTruthy();
   });
 
@@ -142,20 +142,6 @@ describe('CatalogoComponent', () => {
       bonoId: 'bono-ep-10',
     });
     expect(servicesApi.getBonos).toHaveBeenCalledTimes(2);
-  });
-
-  it('contracts a one-session masaje bono', async () => {
-    await create();
-
-    contractInRow('sesion-suelta');
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(clientsApi.contractBono).toHaveBeenCalledWith({
-      clientId: 'client-1',
-      bonoId: 'bono-masaje-1',
-    });
   });
 
   it('shows the stacked sale and coupon price and sends couponId', async () => {
