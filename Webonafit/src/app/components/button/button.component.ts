@@ -9,11 +9,10 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 })
 export class ButtonComponent {
   text = input<string>('');
-  variant = input<'primary' | 'outline' | 'ghost' | 'light' | 'outline-light'>('primary');
-  size = input<'sm' | 'md' | 'lg'>('md');
+  variant = input<'primary' | 'outline' | 'ghost' | 'cream'>('primary');
+  /** Compact size for header chrome; default keeps marketing CTAs. */
+  size = input<'sm' | 'md'>('md');
   type = input<'button' | 'submit'>('button');
-  href = input<string | null>(null);
-  target = input<string | null>(null);
   disabled = input(false);
   clicked = output<void>();
 

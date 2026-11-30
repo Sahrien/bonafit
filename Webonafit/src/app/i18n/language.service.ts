@@ -1,46 +1,48 @@
+import { DOCUMENT, PlatformLocation } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import {
+  CONTACT_FRAGMENT,
+  DEFAULT_LANGUAGE,
+  HOME_PATH,
+  UiLanguage,
+} from '../site';
 
-export type UiLanguage = 'es' | 'en';
-const STORAGE_KEY = 'bonafit.language';
+/** Maps a URL pathname to its UI language (`/` is Spanish, `/en` is English). */
+export function languageFromPath(pathname: string): UiLanguage {
+  return pathname === '/en' || pathname.startsWith('/en/') ? 'en' : DEFAULT_LANGUAGE;
+}
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly translate = inject(TranslateService);
-  readonly language = signal<UiLanguage>('es');
+  private readonly document = inject(DOCUMENT);
+  private readonly platformLocation = inject(PlatformLocation);
+  readonly language = signal<UiLanguage>(DEFAULT_LANGUAGE);
 
-  async init(): Promise<void> {
-    const stored = this.readStored();
-    this.translate.setDefaultLang('es');
-    await firstValueFrom(this.translate.use(stored));
-    this.apply(stored);
+  /** Pre-bootstrap: load the bundle for the URL being rendered or hydrated. */
+  init(): Promise<void> {
+    return this.load(languageFromPath(this.platformLocation.pathname));
   }
 
-  setLanguage(language: UiLanguage): void {
-    void this.translate.use(language);
-    this.apply(language);
-  }
-
-  private apply(language: UiLanguage): void {
+  load(language: UiLanguage): Promise<void> {
     this.language.set(language);
-    try {
-      localStorage.setItem(STORAGE_KEY, language);
-    } catch {
-      /* ignore */
-    }
-    document.documentElement.lang = language;
+    this.document.documentElement.lang = language;
+    return firstValueFrom(this.translate.use(language)).then(() => undefined);
   }
 
-  private readStored(): UiLanguage {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'en' || stored === 'es') {
-        return stored;
-      }
-    } catch {
-      return 'es';
-    }
-    return 'es';
+  /** Keeps the UI language in sync with client-side navigation. */
+  setFromPath(pathname: string): Promise<void> {
+    const language = languageFromPath(pathname);
+    return language === this.language() ? Promise.resolve() : this.load(language);
+  }
+
+  homePath(): string {
+    return HOME_PATH[this.language()];
+  }
+
+  contactFragment(): string {
+    return CONTACT_FRAGMENT[this.language()];
   }
 }

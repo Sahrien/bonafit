@@ -1,93 +1,45 @@
 :host {
   display: inline-flex;
-  align-items: center;
   color: var(--color-forest);
+  max-width: 100%;
 }
 
-.logo__img {
-  display: block;
-  width: auto;
-  height: auto;
-}
-
-.logo__img--sm {
-  height: 2.2rem;
-}
-
-.logo__img--md {
-  height: 3.1rem;
-}
-
-.logo__img--lg {
-  width: min(22rem, 78vw);
-  height: auto;
-}
-
-.logo__lockup {
+.logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  max-width: 100%;
   color: inherit;
 }
 
-.logo__lockup--stacked {
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.logo__mark {
-  flex-shrink: 0;
+.logo__img {
   width: auto;
-}
-
-.logo__mark--sm {
-  width: 2.1rem;
-}
-
-.logo__mark--md {
-  width: 2.6rem;
-}
-
-.logo__mark--lg {
-  width: clamp(4.5rem, 9vw, 6rem);
-}
-
-.logo__word {
-  display: block;
-  width: auto;
-}
-
-.logo__word--sm {
-  height: 0.95rem;
-}
-
-.logo__word--sm.logo__word--tagline {
-  height: 1.9rem;
-}
-
-.logo__word--md {
-  height: 1.2rem;
-}
-
-.logo__word--md.logo__word--tagline {
-  height: 2.6rem;
-}
-
-.logo__word--lg {
-  width: min(22rem, 78vw);
   height: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 
-@media (max-width: 480px) {
-  .logo__mark--sm {
-    width: 1.9rem;
-  }
+/* Commercial logo: respect digital min width with descriptor (160px). */
+.logo--sm:not(.logo--mark) .logo__img {
+  width: clamp(var(--logo-min), 42vw, 11.5rem);
+}
 
-  .logo__word--sm {
-    height: 0.82rem;
-  }
+.logo--md:not(.logo--mark) .logo__img {
+  width: clamp(11.5rem, 48vw, 16rem);
+}
 
-  .logo__word--sm.logo__word--tagline {
-    height: 1.55rem;
-  }
+.logo--lg:not(.logo--mark) .logo__img {
+  width: clamp(14rem, 72vw, 22rem);
+}
+
+/* Icon-only mark */
+.logo--sm.logo--mark .logo__img {
+  width: 2.25rem;
+}
+
+.logo--md.logo--mark .logo__img {
+  width: 2.75rem;
+}
+
+.logo--lg.logo--mark .logo__img {
+  width: 5.5rem;
 }

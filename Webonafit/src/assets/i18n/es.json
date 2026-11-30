@@ -5,7 +5,7 @@
     "close": "Cerrar",
     "navAria": "Principal",
     "homeAria": "inicio",
-    "book": "Reservar",
+    "book": "Reservar sesión",
     "language": "Idioma"
   },
   "nav": {
@@ -13,94 +13,47 @@
     "offer": "Qué ofrecemos",
     "longevity": "Longevidad",
     "area": "Zona",
-    "faq": "Preguntas",
     "contact": "Contacto"
   },
   "footer": {
-    "claim": "Más fuerza. Más movilidad. Más vida.",
-    "explore": "Explora",
     "contact": "Contacto",
-    "address": "Urbanización Bonalba Golf, 03110 Mutxamel, Alicante",
-    "credits": "Fotografías: Shixart1985 (CC BY 2.0), StockSnap.io y Rawpixel (CC0).",
     "legal": "Todos los derechos reservados."
   },
+  "studio": {
+    "address": "Urbanización Bonalba Golf, 03110 Mutxamel, Alicante",
+    "hours": "Lunes a viernes 8:00–20:00 · Sábados 9:00–13:00"
+  },
+  "seo": {
+    "title": "BonaFIT · Entrenamiento personal en Bonalba y Mutxamel",
+    "description": "Entrenamiento personal con mirada de longevidad en Bonalba y Mutxamel (Alicante). Fuerza, movilidad y acompañamiento con calma."
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Esta página no existe",
+    "text": "Puede que el enlace haya cambiado o que la página ya no esté disponible. Volvamos a un lugar conocido.",
+    "cta": "Volver al inicio"
+  },
   "home": {
-    "heroKicker": "Entrenamiento personal a domicilio · Bonalba y Mutxamel",
-    "heroTitle": "Fuerza, movimiento y bienestar para vivir mejor",
-    "heroClaim": "Cumplir años no significa dejar de entrenar. Significa entrenar mejor.",
-    "heroCta": "Quiero entrenar mejor",
-    "heroSecondary": "Hablar por WhatsApp",
-    "heroProof": [
-      "Todas las edades",
-      "A domicilio",
-      "Programa individual"
-    ],
-    "heroBadge": "Fuerza y movilidad para tu día a día",
-    "heroImageAlt": "Hombre joven entrenando fuerza con mancuernas",
+    "heroTitle": "Tu boutique de fitness en Bonalba",
+    "heroCta": "Cuéntanos tu objetivo",
     "aboutEyebrow": "Quiénes somos",
-    "aboutTitle": "Especialistas en fuerza, movilidad y longevidad",
-    "aboutP1": "BONAFIT no es un gimnasio convencional ni un entrenamiento genérico. Acompañamos a personas que quieren seguir activas, fuertes, ágiles e independientes.",
-    "aboutP2": "Entrenamos el movimiento y el bienestar con calma, precisión y respeto por tu cuerpo. El objetivo no es encajar en un molde: es que tu vida cotidiana se sienta más ligera.",
-    "aboutNote": "Acompañamiento cercano, dentro y fuera de la sesión.",
-    "aboutImageAlt": "Mujer entrenando fuerza con mancuernas en casa",
-    "quote": "«No entrenamos para cumplir años. Entrenamos para que cada año se viva con más fuerza.»",
+    "aboutTitle": "Entrenamiento personal con mirada de longevidad",
+    "aboutP1": "BonaFIT es un acompañamiento cercano y sin prisas para quien quiere seguir fuerte, ágil e independiente.",
+    "aboutP2": "Trabajamos con precisión y respeto por tu cuerpo. El objetivo es sencillo: más facilidad en la vida que ya vives.",
+    "quote": "«No entrenamos un número. Entrenamos para que puedas seguir haciendo tu vida con fuerza.»",
     "slogan": "La edad no se entrena. La fuerza sí.",
     "offerEyebrow": "Qué ofrecemos",
-    "offerTitle": "Un plan hecho contigo, no para cualquiera",
-    "offerLede": "Sesiones de una hora en tu casa, con un programa que se adapta a cómo estás hoy.",
-    "offers": [
-      {
-        "title": "Sesiones personalizadas",
-        "text": "Entrenamientos de unos 55–60 minutos, pensados para ti. Recomendamos dos sesiones por semana para avanzar con constancia y sin prisa.",
-        "image": "images/offer-strength.jpg",
-        "alt": "Barra con discos de entrenamiento sobre un suelo de madera"
-      },
-      {
-        "title": "Valoración y programa",
-        "text": "Empezamos escuchando, valoramos tu movimiento y diseñamos un programa individualizado que evoluciona contigo.",
-        "image": "images/about-trail.webp",
-        "alt": "Persona caminando por un sendero de tierra junto al mar"
-      },
-      {
-        "title": "Cuerpo que te sostiene",
-        "text": "Trabajamos fuerza, movilidad, equilibrio y gesto funcional, con un seguimiento cercano para que cada sesión tenga sentido.",
-        "image": "images/offer-function.jpg",
-        "alt": "Piernas subiendo unas escaleras de piedra"
-      }
-    ],
-    "stepsEyebrow": "Cómo empezamos",
-    "stepsTitle": "Sin prisa y sin tener que estar en forma para empezar",
-    "stepsLede": "Tres pasos sencillos para saber si BONAFIT encaja contigo, sin compromiso.",
-    "steps": [
-      {
-        "title": "Hablamos",
-        "text": "Nos cuentas cómo estás, qué te gustaría recuperar o construir y qué has hecho hasta ahora."
-      },
-      {
-        "title": "Valoramos",
-        "text": "Revisamos movimiento, fuerza y movilidad para construir un punto de partida realista."
-      },
-      {
-        "title": "Entrenamos",
-        "text": "Diseñamos tu programa y lo ajustamos sesión a sesión, según cómo responde tu cuerpo."
-      }
-    ],
-    "complementsTitle": "Servicios complementarios",
-    "complementsText": "Para cuidar el tono, la recuperación y esa sensación de bienestar que se nota entre sesiones.",
-    "complementsImageAlt": "Masaje relajante en una camilla",
-    "complements": [
-      "Hipopresivos",
-      "Masaje deportivo"
-    ],
+    "offerTitle": "BonaFIT Personal, a tu medida",
+    "offerLede": "Sesiones individuales en casa en la zona de Bonalba.",
+    "complementsTitle": "Además del entrenamiento",
+    "complementsText": "Cuidados opcionales para la recuperación, el tono y cómo se siente el cuerpo entre sesiones.",
     "longevityEyebrow": "Longevidad",
-    "longevityTitle": "No vendemos horas. Cuidamos la vida que quieres seguir viviendo.",
-    "longevityText": "El valor de un programa BONAFIT no se mide en series ni en minutos. Se mide en autonomía, confianza y la libertad de moverte sin que la edad sea una barrera.",
-    "longevitySlogan": "Más fuerza. Más movilidad. Más vida.",
+    "longevityTitle": "Fuerza que acompaña una vida más larga y plena",
+    "longevityText": "Un programa BonaFIT se mide en cómo te sientes y te mueves: fuerza, confianza y facilidad en la vida que ya vives.",
+    "longevitySlogan": "Wellness & Longevity",
     "areaEyebrow": "Zona",
-    "areaTitle": "Cerca de ti, en un entorno que invita a cuidar el cuerpo",
-    "areaLede": "Trabajamos en Bonalba y Mutxamel. Si vives en una localidad cercana, escríbenos: buscamos la forma de entrenar sin que el desplazamiento sea un problema.",
-    "areaImageAlt": "Vista de la costa mediterránea",
-    "areaNote": "¿No sabes si llegamos a tu zona? Pregúntanos y te lo decimos claro, sin compromiso.",
+    "areaTitle": "Cerca de ti, en un entorno que invita a cuidarte",
+    "areaLede": "Trabajamos en Bonalba y Mutxamel, con desplazamiento a localidades próximas cuando encaja.",
     "primaryTitle": "Zona principal",
     "nearbyTitle": "También nos desplazamos",
     "territories": [
@@ -109,12 +62,33 @@
       "Longevidad",
       "Bienestar"
     ],
+    "offers": [
+      {
+        "title": "Sesiones pensadas para ti",
+        "text": "Alrededor de una hora, adaptadas a tu cuerpo y tus objetivos. Dos sesiones por semana es un ritmo constante, sin prisas."
+      },
+      {
+        "title": "Un punto de partida claro",
+        "text": "Empezamos con una valoración tranquila, escuchamos con atención y diseñamos un programa que evoluciona contigo."
+      },
+      {
+        "title": "Un cuerpo que te sostiene",
+        "text": "Fuerza, movilidad, equilibrio y gesto útil, con seguimiento para que cada sesión tenga sentido."
+      }
+    ],
+    "complements": [
+      "Hipopresivos",
+      "Estiramientos",
+      "Recuperación muscular",
+      "Masaje deportivo",
+      "Drenaje linfático"
+    ],
     "outcomes": [
-      "Más seguridad al caminar y al subir escaleras",
-      "Levantarte de una silla con autonomía",
-      "Viajar y moverte sin que la edad sea un límite",
-      "Jugar con nietos y disfrutar el día a día",
-      "Fuerza, movilidad y confianza para vivir mejor"
+      "La masa muscular tiende a disminuir con la edad (sarcopenia); el entrenamiento de fuerza progresivo ayuda a frenar esa pérdida.",
+      "Revisiones sistemáticas muestran que el entrenamiento de fuerza mejora la fuerza muscular y la función física en adultos.",
+      "El consenso internacional sobre sarcopenia (EWGSOP) sitúa el ejercicio de resistencia en el centro de la prevención y el cuidado.",
+      "Una musculatura más fuerte sostiene el equilibrio, la salud metabólica y la facilidad del movimiento cotidiano.",
+      "Sesiones breves y constantes suman: más capacidad para la vida que quieres seguir viviendo."
     ],
     "primaryAreas": [
       "Bonalba Golf",
@@ -126,41 +100,17 @@
       "Playa de San Juan",
       "Busot",
       "El Campello"
-    ],
-    "faqEyebrow": "Preguntas frecuentes",
-    "faqTitle": "Lo que suele preguntar la gente antes de empezar",
-    "faqItems": [
-      {
-        "question": "¿Necesito experiencia previa?",
-        "answer": "No. Empezamos con una valoración tranquila y adaptamos cada ejercicio a tu punto de partida."
-      },
-      {
-        "question": "¿Dónde se celebran las sesiones?",
-        "answer": "En tu casa, en la zona de Bonalba y Mutxamel. Buscamos el espacio que mejor te funcione."
-      },
-      {
-        "question": "¿Cuántas sesiones necesito?",
-        "answer": "Depende de tu objetivo. La recomendación habitual es entrenar dos veces por semana, con constancia y sin prisa."
-      },
-      {
-        "question": "¿Trabajáis con molestias o lesiones?",
-        "answer": "Sí, siempre con coordinación con tu fisioterapeuta o médico cuando hace falta. No sustituimos la atención sanitaria."
-      },
-      {
-        "question": "¿Qué incluye la primera sesión?",
-        "answer": "Una conversación sobre tu historial y tus objetivos, una valoración básica del movimiento y una primera toma de contacto con el entrenamiento."
-      }
     ]
   },
   "contact": {
     "eyebrow": "Hablemos",
     "title": "Solicita información",
-    "intro": "Cuéntanos cómo estás y qué te gustaría recuperar o construir. Te responderemos para valorar una primera sesión en la zona de Bonalba.",
-    "note": "Escribimos personas, no formularios automáticos. Tus datos solo se usan para responderte.",
-    "phone": "Teléfono y WhatsApp",
+    "intro": "Cuéntanos cómo te sientes y qué te gustaría trabajar. Te responderemos para ver si una primera sesión en la zona de Bonalba encaja contigo.",
+    "phone": "Teléfono",
+    "whatsapp": "WhatsApp",
     "email": "Email",
     "address": "Dirección",
-    "addressValue": "Urbanización Bonalba Golf, 03110 Mutxamel, Alicante",
+    "hours": "Horario",
     "name": "Nombre",
     "namePlaceholder": "Tu nombre",
     "emailPlaceholder": "tu@email.com",
@@ -168,9 +118,8 @@
     "message": "Mensaje",
     "messagePlaceholder": "Qué te gustaría trabajar o cómo podemos ayudarte",
     "submit": "Enviar mensaje",
-    "whatsappCta": "WhatsApp",
     "error": "Por favor, completa nombre, email y mensaje.",
-    "modalTitle": "Hemos recibido tu mensaje",
-    "modalBody": "Gracias por escribirnos. Te contactaremos en breve para hablar con calma y ver si BONAFIT encaja contigo."
+    "modalTitle": "Mensaje recibido",
+    "modalBody": "Gracias por escribirnos. Te contactaremos pronto para hablar con calma y ver si BonaFIT es para ti."
   }
 }

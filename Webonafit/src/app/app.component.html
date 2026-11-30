@@ -1,32 +1,87 @@
 <a class="skip-link" href="#contenido">{{ 'chrome.skip' | translate }}</a>
 
-<header class="site-header" [class.site-header--scrolled]="scrolled()">
+<header class="site-header">
   <div class="wrap header-bar">
-    <a
-      routerLink="/"
-      class="brand"
-      [attr.aria-label]="branding.studioName() + ', ' + ('chrome.homeAria' | translate)">
+    <a [routerLink]="language.homePath()" class="brand" [attr.aria-label]="site.name + ', ' + ('chrome.homeAria' | translate)" (click)="closeMenu()">
       <app-logo
         size="sm"
-        [showTagline]="false"
-        [inverted]="!scrolled()"
-        [studioName]="branding.studioName()"
-        [slogan]="branding.slogan()"
-        [imageUrl]="branding.logoHref()" />
+        mark="mark"
+        [showTagline]="false" />
     </a>
 
-    <div class="header-actions">
-      <div class="lang" role="group" [attr.aria-label]="'chrome.language' | translate">
-        <button type="button" class="lang__btn" [class.is-active]="language.language() === 'es'" (click)="language.setLanguage('es')">ES</button>
-        <span class="lang__sep" aria-hidden="true">/</span>
-        <button type="button" class="lang__btn" [class.is-active]="language.language() === 'en'" (click)="language.setLanguage('en')">EN</button>
-      </div>
+    <nav
+      id="site-nav"
+      class="nav"
+      [class.nav--open]="menuOpen()"
+      [attr.aria-label]="'chrome.navAria' | translate"
+    >
+      @for (item of nav(); track item.fragment) {
+        <a
+          [routerLink]="language.homePath()"
+          [fragment]="item.fragment"
+          (click)="closeMenu()"
+        >
+          {{ item.label }}
+        </a>
+      }
+      <app-button size="sm" [text]="'chrome.book' | translate" (clicked)="goToContact()" />
+    </nav>
 
-      <app-button
-        size="sm"
-        [variant]="scrolled() ? 'primary' : 'outline-light'"
-        [text]="'chrome.book' | translate"
-        (clicked)="goToContact()" />
+    <div class="header-actions">
+      <div
+        class="lang"
+        [class.lang--open]="langOpen()"
+        (focusout)="onLangFocusOut($event)"
+      >
+        <button
+          type="button"
+          class="lang__trigger"
+          [attr.aria-expanded]="langOpen()"
+          aria-haspopup="listbox"
+          aria-controls="lang-menu"
+          [attr.aria-label]="'chrome.language' | translate"
+          (click)="toggleLang($event)"
+          (keydown)="onLangTriggerKeydown($event)"
+        >
+          <span class="lang__code" aria-hidden="true">{{ language.language() === 'en' ? 'EN' : 'ES' }}</span>
+        </button>
+        <ul
+          id="lang-menu"
+          class="lang__menu"
+          role="listbox"
+          [attr.aria-label]="'chrome.language' | translate"
+        >
+          <li role="presentation">
+            <button
+              type="button"
+              class="lang__option"
+              role="option"
+              [attr.aria-selected]="language.language() === 'es'"
+              [class.is-active]="language.language() === 'es'"
+              (click)="selectLanguage('es', $event)"
+            >ES</button>
+          </li>
+          <li role="presentation">
+            <button
+              type="button"
+              class="lang__option"
+              role="option"
+              [attr.aria-selected]="language.language() === 'en'"
+              [class.is-active]="language.language() === 'en'"
+              (click)="selectLanguage('en', $event)"
+            >EN</button>
+          </li>
+        </ul>
+      </div>
+      <button
+        class="menu-toggle"
+        type="button"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="site-nav"
+        (click)="toggleMenu()"
+      >
+        <span class="menu-toggle__label">{{ menuOpen() ? ('chrome.close' | translate) : ('chrome.menu' | translate) }}</span>
+      </button>
     </div>
   </div>
 </header>
@@ -37,34 +92,23 @@
 
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div class="footer-brand">
+    <div>
       <app-logo
-        size="lg"
-        [showMark]="false"
+        size="sm"
         [showTagline]="true"
-        [inverted]="true"
-        [studioName]="branding.studioName()"
-        [slogan]="branding.slogan()"
-        [imageUrl]="branding.logoHref()" />
-      <p class="footer-claim">{{ 'footer.claim' | translate }}</p>
+        [inverted]="true" />
+      <p class="footer-claim">{{ site.slogan }}</p>
     </div>
-
-    <div class="footer-contact">
+    <div>
       <p class="eyebrow">{{ 'footer.contact' | translate }}</p>
-      <p class="footer-phone">
-        <a href="tel:+34622184709">+34 622 18 47 09</a>
-        <a
-          class="footer-wa"
-          href="https://wa.me/34622184709"
-          target="_blank"
-          rel="noopener noreferrer"
-          [attr.aria-label]="'contact.whatsappCta' | translate">WhatsApp</a>
+      <p><a [href]="contact.phoneHref">{{ contact.phone }}</a></p>
+      <p>
+        <a [href]="contact.whatsappHref" target="_blank" rel="noopener noreferrer">WhatsApp {{ contact.whatsapp }}</a>
       </p>
-      <p><a [href]="'mailto:' + email">{{ email }}</a></p>
-      <p>{{ 'footer.address' | translate }}</p>
+      <p><a [href]="'mailto:' + contact.email">{{ contact.email }}</a></p>
+      <p>{{ 'studio.address' | translate }}</p>
+      <p>{{ 'studio.hours' | translate }}</p>
     </div>
   </div>
-
-  <p class="legal">© 2026 {{ branding.studioName() }} {{ branding.slogan() }}. {{ 'footer.legal' | translate }}</p>
-  <p class="credits">{{ 'footer.credits' | translate }}</p>
+  <p class="legal">© 2026 {{ site.name }} {{ site.slogan }}. {{ 'footer.legal' | translate }}</p>
 </footer>

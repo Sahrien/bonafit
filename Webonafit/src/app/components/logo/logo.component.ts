@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { SITE } from '../../site';
 
 @Component({
   selector: 'app-logo',
@@ -8,27 +9,26 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LogoComponent {
+  /** Kept for API compatibility; logo SVG already includes the descriptor. */
   showTagline = input(true);
-  showMark = input(true);
   size = input<'sm' | 'md' | 'lg'>('md');
-  markSize = input<'sm' | 'md' | 'lg' | null>(null);
+  /** Use dark (cream/white) brand assets for dark backgrounds. */
   inverted = input(false);
-  studioName = input('Bonafit');
-  slogan = input('Wellness & Longevity');
-  imageUrl = input<string | null>(null);
+  studioName = input(SITE.name);
+  slogan = input(SITE.slogan);
+  /** Full wordmark vs icon-only mark (favicon/avatar/header). */
+  mark = input<'logo' | 'mark'>('logo');
 
-  protected readonly label = computed(() =>
-    this.showTagline() ? `${this.studioName()} ${this.slogan()}` : this.studioName(),
-  );
-  protected readonly stacked = computed(() => this.size() === 'lg');
-  protected readonly markClass = computed(() => 'logo__mark--' + (this.markSize() ?? this.size()));
-  protected readonly markSrc = computed(() =>
-    this.inverted() ? 'brand/imagotipo-white.svg' : 'brand/imagotipo.svg',
-  );
-  protected readonly wordSrc = computed(() => {
-    if (this.inverted()) {
-      return this.showTagline() ? 'brand/logo-white.svg' : 'brand/wordmark-white.svg';
+  protected readonly src = computed(() => {
+    const scheme = this.inverted() ? 'dark' : 'light';
+    const file = this.mark() === 'mark' ? 'mark.svg' : 'logo.svg';
+    return `/brand/${scheme}/${file}`;
+  });
+
+  protected readonly ariaLabel = computed(() => {
+    if (this.mark() === 'mark' || !this.showTagline()) {
+      return this.studioName();
     }
-    return this.showTagline() ? 'brand/logo.svg' : 'brand/wordmark.svg';
+    return `${this.studioName()}, ${this.slogan()}`;
   });
 }
