@@ -26,6 +26,7 @@ export class BrandThemeService {
   );
   readonly markHref = computed(() => apiAssetUrl(this.brandingState().faviconUrl));
   readonly faviconHref = computed(() => apiAssetUrl(this.brandingState().faviconUrl));
+  readonly faviconSrc = computed(() => this.faviconHref() ?? 'favicon.ico');
   readonly preferredScheme = computed(
     () => this.schemeOverride() ?? this.brandingState().colorScheme,
   );

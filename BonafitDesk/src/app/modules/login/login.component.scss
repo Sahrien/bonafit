@@ -4,24 +4,47 @@
 }
 
 .login {
+  position: relative;
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: var(--bona-space-6) var(--bona-space-4);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(var(--bona-space-6) + env(safe-area-inset-top)) var(--bona-space-4)
+    calc(var(--bona-space-6) + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: var(--bona-color-surface);
   font-family: var(--bona-font-family);
   color: var(--bona-color-text);
 }
 
+// Oversized studio favicon used as a tinted watermark: full page width, square
+// favicon ratio, bleeding off the top-right corner behind the sign-in card.
+.login__mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100vw;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--bona-color-primary) 10%, transparent);
+  -webkit-mask-image: var(--login-mark);
+  mask-image: var(--login-mark);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  transform: translate(28%, -44%);
+  pointer-events: none;
+}
+
 .login__card {
+  position: relative;
   width: 100%;
   max-width: 24rem;
   padding: var(--bona-space-6) var(--bona-space-5);
-  background: var(--bona-color-surface);
-  border: 1px solid var(--bona-color-tint-border);
-  border-left: 4px solid var(--bona-color-rail);
-  border-radius: var(--bona-radius-lg);
-  box-shadow: var(--bona-shadow-card);
 }
 
 .login__intro {
@@ -30,8 +53,6 @@
   align-items: center;
   text-align: center;
   margin: 0 0 var(--bona-space-5);
-  padding-bottom: var(--bona-space-5);
-  border-bottom: 1px solid var(--bona-color-border);
 }
 
 .login__lang {
@@ -113,4 +134,14 @@
   color: var(--bona-color-text-muted);
   font-size: 0.875rem;
   text-align: center;
+}
+
+@media (max-width: 48rem) {
+  .login__mark {
+    transform: translate(24%, -38%);
+  }
+
+  .login__card {
+    padding: var(--bona-space-5) var(--bona-space-2);
+  }
 }

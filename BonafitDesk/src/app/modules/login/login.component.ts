@@ -39,6 +39,7 @@ export class LoginComponent {
   readonly resetMessage = signal('');
   readonly resetError = signal('');
   readonly formValue = signal<BonaFormValue>({ email: '', password: '' });
+  readonly markImage = computed(() => `url("${this.brandTheme.faviconSrc()}")`);
 
   readonly fields = computed<BonaFieldDefinition[]>(() => [
     {

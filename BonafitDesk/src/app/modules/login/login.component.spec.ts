@@ -171,4 +171,19 @@ describe('LoginComponent', () => {
     expect(intro.querySelector('.login__slogan')).toBeNull();
     expect(intro.querySelector('.login__brand')).toBeNull();
   });
+
+  it('paints the studio favicon as the background watermark', () => {
+    TestBed.inject(BrandThemeService).apply({
+      ...MOCK_BRANDING,
+      faviconUrl: '/uploads/branding/favicon.png',
+    });
+    fixture.detectChanges();
+
+    const mark = fixture.nativeElement.querySelector('.login__mark') as HTMLElement;
+
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.style.getPropertyValue('--login-mark')).toBe(
+      `url("${apiAssetUrl('/uploads/branding/favicon.png')}")`,
+    );
+  });
 });
