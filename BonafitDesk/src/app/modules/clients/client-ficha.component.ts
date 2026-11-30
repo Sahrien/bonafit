@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { filter, forkJoin, map, switchMap } from 'rxjs';
 import { BonaButtonComponent } from '../../components/bona-button/bona-button.component';
 import { BonaConfirm } from '../../components/bona-confirm/bona-confirm.service';
@@ -93,6 +94,7 @@ export class ClientFichaComponent {
   private readonly toast = inject(BonaToast);
   private readonly destroyRef = inject(DestroyRef);
   private readonly language = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
 
   private readonly i18n = injectI18n('clients');
   get literals() {
@@ -436,7 +438,7 @@ export class ClientFichaComponent {
           this.giftFormOpen.set(false);
           this.loadBonos(payload.clientId);
         },
-        error: () => this.toast.error(this.literals.giftError),
+        error: (error) => this.toast.error(this.giftErrorMessage(error)),
       });
   }
 
@@ -824,6 +826,17 @@ export class ClientFichaComponent {
       return this.literals.singleSession;
     }
     return bono?.name ?? row.bonoId;
+  }
+
+  private giftErrorMessage(error: unknown): string {
+    if (error instanceof ApiBusinessError) {
+      const key = `clients.errors.${error.code}`;
+      const translated = this.translate.instant(key);
+      if (translated !== key) {
+        return translated;
+      }
+    }
+    return this.literals.giftError;
   }
 
   private toGiftPayload(value: BonaFormValue): ContractBonoDto | null {

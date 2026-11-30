@@ -4,7 +4,7 @@ import pytest
 
 from app.database import Database
 from app.errors import BusinessError, NotFoundError
-from app.models import BookingSettings, ClientBono
+from app.models import Bono, BookingSettings, ClientBono
 from app.schemas import AppointmentWrite, BookingSettingsWrite, TrainerScheduleWrite, TrainerWrite
 from app.services.calendar import CalendarService
 from tests.factories import (
@@ -202,6 +202,35 @@ def test_admin_explicit_single_session_gifts_entrenamiento(
         assert pack.remaining_sessions == 0
 
 
+def test_admin_gift_without_catalog_bono_creates_one(
+    calendar_service: CalendarService, db: Database
+) -> None:
+    add_trainer(db)
+    add_client(db)
+    add_settings(db)
+    add_service(db)
+    created = calendar_service.create_appointment(
+        AppointmentWrite(
+            trainerId="trainer-1",
+            clientId="client-1",
+            serviceId="svc-1",
+            clientBonoId=None,
+            startsAt=datetime(2026, 9, 9, 8, 0, tzinfo=UTC),
+        ),
+        admin_user(),
+    )
+    assert created.isGift is True
+    assert created.clientBonoId is not None
+    with db.session() as session:
+        gift = session.get(ClientBono, created.clientBonoId)
+        assert gift is not None
+        assert gift.is_gift is True
+        assert gift.remaining_sessions == 0
+        bono = session.get(Bono, gift.bono_id)
+        assert bono is not None
+        assert bono.gift_only is True
+
+
 def test_admin_explicit_single_session_reuses_gift(
     calendar_service: CalendarService, db: Database
 ) -> None:
@@ -288,27 +317,6 @@ def test_admin_explicit_single_session_does_not_consume_pack(
         assert gifted is not None
         assert gifted.remaining_sessions == 0
         assert gifted.is_gift is True
-
-
-def test_admin_explicit_single_session_requires_catalog_bono(
-    calendar_service: CalendarService, db: Database
-) -> None:
-    add_trainer(db)
-    add_client(db)
-    add_settings(db)
-    add_service(db)
-    with pytest.raises(BusinessError) as exc:
-        calendar_service.create_appointment(
-            AppointmentWrite(
-                trainerId="trainer-1",
-                clientId="client-1",
-                serviceId="svc-1",
-                clientBonoId=None,
-                startsAt=datetime(2026, 9, 9, 8, 0, tzinfo=UTC),
-            ),
-            admin_user(),
-        )
-    assert exc.value.code == "booking.bonoRequired"
 
 
 def test_confirmed_appointment_consumes_bono(calendar_service: CalendarService, db: Database) -> None:

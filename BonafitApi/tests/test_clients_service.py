@@ -2,7 +2,7 @@ import pytest
 
 from app.database import Database
 from app.errors import BusinessError, ForbiddenError, NotFoundError
-from app.models import Appointment
+from app.models import Appointment, Bono
 from app.schemas import ClientBonoPatch, ClientCouponWrite, ClientWrite, ContractBono
 from app.services.clients import ClientService
 from tests.factories import (
@@ -157,15 +157,23 @@ def test_client_cannot_gift_single_session(client_service: ClientService, db: Da
     assert exc.value.code == "booking.bonoRequired"
 
 
-def test_gift_single_session_requires_catalog_bono(client_service: ClientService, db: Database) -> None:
+def test_admin_gift_creates_hidden_single_session_bono(
+    client_service: ClientService, db: Database
+) -> None:
     add_client(db)
     add_service(db)
-    with pytest.raises(BusinessError) as exc:
-        client_service.contract_bono(
-            ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
-            admin_user(),
-        )
-    assert exc.value.code == "booking.bonoRequired"
+    gifted = client_service.contract_bono(
+        ContractBono(clientId="client-1", serviceId="svc-1", remainingSessions=1),
+        admin_user(),
+    )
+    assert gifted.remainingSessions == 1
+    assert gifted.isGift is True
+    with db.session() as session:
+        bono = session.get(Bono, gifted.bonoId)
+        assert bono is not None
+        assert bono.gift_only is True
+        assert bono.session_count == 1
+        assert bono.service_id == "svc-1"
 
 
 def test_contract_inactive_service(client_service: ClientService, db: Database) -> None:

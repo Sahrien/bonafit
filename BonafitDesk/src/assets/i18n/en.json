@@ -357,6 +357,12 @@
     "singleSession": "Single session",
     "gifted": "Gift assigned.",
     "giftError": "The gift could not be assigned.",
+    "errors": {
+      "booking.bonoRequired": "This service has no packs configured. Create one in Services.",
+      "booking.serviceInactive": "This service is disabled.",
+      "booking.noSessions": "The pack has no sessions left.",
+      "booking.expiredBono": "The pack has expired."
+    },
     "confirmGiftTitle": "Gift to client",
     "confirmGiftPackMessage": "This pack will be assigned to the client.",
     "confirmGiftSingleMessage": "A gift session for this service will be assigned.",

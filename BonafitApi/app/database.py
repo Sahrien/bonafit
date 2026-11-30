@@ -238,6 +238,22 @@ def _ensure_runtime_schema(engine: Engine) -> None:
     _ensure_catalog_i18n(engine)
     _ensure_service_sale(engine)
     _ensure_client_bono_pricing(engine)
+    _ensure_bono_gift_only(engine)
+
+
+def _ensure_bono_gift_only(engine: Engine) -> None:
+    inspector = inspect(engine)
+    if "bonos" not in inspector.get_table_names():
+        return
+    dialect = engine.dialect.name
+    false_sql = "FALSE" if dialect == "postgresql" else "0"
+    columns = {column["name"] for column in inspector.get_columns("bonos")}
+    if "gift_only" in columns:
+        return
+    with engine.begin() as connection:
+        connection.execute(
+            text(f"ALTER TABLE bonos ADD COLUMN gift_only BOOLEAN NOT NULL DEFAULT {false_sql}")
+        )
 
 
 def _ensure_service_sale(engine: Engine) -> None:

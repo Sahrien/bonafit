@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import {
   MOCK_APPOINTMENTS,
   MOCK_BONOS,
@@ -19,6 +19,7 @@ import { clickGridMenuAction } from '../../testing/grid-menu';
 import { CalendarApiService } from '../../services/calendar-api.service';
 import { ClientsApiService } from '../../services/clients-api.service';
 import { ServicesApiService } from '../../services/services-api.service';
+import { ApiBusinessError } from '../../core/api-business.error';
 import { ClientFichaComponent } from './client-ficha.component';
 import { CLIENTS_LITERALS } from './clients.literals';
 
@@ -26,6 +27,7 @@ describe('ClientFichaComponent', () => {
   let clientsApi: jasmine.SpyObj<ClientsApiService>;
   let servicesApi: jasmine.SpyObj<ServicesApiService>;
   let calendarApi: jasmine.SpyObj<CalendarApiService>;
+  let toast: jasmine.SpyObj<BonaToast>;
 
   async function openHistory(
     harness: RouterTestingHarness,
@@ -38,6 +40,8 @@ describe('ClientFichaComponent', () => {
   }
 
   beforeEach(async () => {
+    const feedback = provideBonaFeedbackTesting();
+    toast = feedback.toast;
     clientsApi = jasmine.createSpyObj('ClientsApiService', [
       'getClient',
       'createClient',
@@ -107,7 +111,7 @@ describe('ClientFichaComponent', () => {
         { provide: ClientsApiService, useValue: clientsApi },
         { provide: ServicesApiService, useValue: servicesApi },
         { provide: CalendarApiService, useValue: calendarApi },
-        ...provideBonaFeedbackTesting().providers,
+        ...feedback.providers,
       ],
     }).compileComponents();
   });
@@ -461,6 +465,24 @@ describe('ClientFichaComponent', () => {
       remainingSessions: 1,
       isGift: true,
     });
+  });
+
+  it('shows the api reason when gifting fails', async () => {
+    clientsApi.contractBono.and.returnValue(
+      throwError(() => new ApiBusinessError('booking.serviceInactive')),
+    );
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/admin/clients/client-1', ClientFichaComponent);
+
+    component.onGiftSubmit({
+      serviceId: 'svc-ep',
+      kind: 'single',
+      bonoId: '',
+    });
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(toast.error).toHaveBeenCalledWith(CLIENTS_LITERALS.errors['booking.serviceInactive']);
   });
 
   it('unassigns a client bono', async () => {

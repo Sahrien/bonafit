@@ -86,13 +86,15 @@ class CatalogService:
             query = select(Bono)
             if service_id:
                 query = query.where(Bono.service_id == service_id)
+            if user is not None and user.role == UserRole.CLIENT:
+                query = query.where(Bono.gift_only.is_(False))
             lang = _lang(user)
             return [bono_out(row, lang) for row in db.scalars(query).all()]
 
     def get_bono(self, bono_id: str, user: CurrentUser | None = None) -> BonoOut:
         with self._session_factory() as db:
             row = db.get(Bono, bono_id)
-            if row is None:
+            if row is None or (user is not None and user.role == UserRole.CLIENT and row.gift_only):
                 raise NotFoundError("bono", bono_id)
             return bono_out(row, _lang(user))
 

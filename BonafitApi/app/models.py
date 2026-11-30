@@ -128,6 +128,7 @@ class Bono(Base):
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     session_count: Mapped[int] = mapped_column(Integer, nullable=False)
     price: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+    gift_only: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     i18n: Mapped[dict] = mapped_column(JSON().with_variant(JSONB(), "postgresql"), default=dict, nullable=False)
 
     service: Mapped[Service] = relationship(back_populates="bonos")

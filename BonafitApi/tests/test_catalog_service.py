@@ -58,8 +58,20 @@ def test_create_list_get_bono(catalog_service: CatalogService, db: Database) -> 
         BonoWrite(serviceId="svc-1", name="pack", description="", sessionCount=5, price=120)
     )
     assert created.sessionCount == 5
+    assert created.giftOnly is False
     assert catalog_service.get_bono(created.id).name == "pack"
     assert len(catalog_service.list_bonos("svc-1")) == 1
+
+
+def test_gift_only_bono_is_hidden_from_clients(
+    catalog_service: CatalogService, db: Database
+) -> None:
+    add_service(db)
+    add_bono(db, gift_only=True)
+    assert [row.id for row in catalog_service.list_bonos("svc-1", admin_user())] == ["bono-1"]
+    assert catalog_service.list_bonos("svc-1", client_user()) == []
+    with pytest.raises(NotFoundError):
+        catalog_service.get_bono("bono-1", client_user())
 
 
 def test_delete_bono_blocked_when_contracted(catalog_service: CatalogService, db: Database) -> None:

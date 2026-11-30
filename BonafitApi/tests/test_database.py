@@ -26,6 +26,19 @@ def test_ensure_sale_and_client_bono_pricing_columns() -> None:
         connection.execute(
             text(
                 """
+                CREATE TABLE bonos (
+                    id VARCHAR(36) PRIMARY KEY,
+                    service_id VARCHAR(36) NOT NULL,
+                    name VARCHAR(200) NOT NULL,
+                    session_count INTEGER NOT NULL,
+                    price NUMERIC(10, 2) NOT NULL
+                )
+                """
+            )
+        )
+        connection.execute(
+            text(
+                """
                 CREATE TABLE client_bonos (
                     id VARCHAR(36) PRIMARY KEY,
                     client_id VARCHAR(36) NOT NULL,
@@ -44,6 +57,8 @@ def test_ensure_sale_and_client_bono_pricing_columns() -> None:
     service_columns = {column["name"] for column in inspector.get_columns("services")}
     assert "sale_kind" in service_columns
     assert "sale_value" in service_columns
+    catalog_bono_columns = {column["name"] for column in inspector.get_columns("bonos")}
+    assert "gift_only" in catalog_bono_columns
     bono_columns = {column["name"] for column in inspector.get_columns("client_bonos")}
     assert "list_price" in bono_columns
     assert "paid_price" in bono_columns

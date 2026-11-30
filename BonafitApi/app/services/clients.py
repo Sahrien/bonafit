@@ -318,7 +318,24 @@ def catalog_bono_for_service(db: Session, service_id: str) -> Bono:
         db.scalars(select(Bono).where(Bono.service_id == service_id).order_by(Bono.id)).all()
     )
     if not bonos:
-        raise BusinessError("booking.bonoRequired")
+        service = db.get(Service, service_id)
+        if service is None:
+            raise BusinessError("booking.bonoRequired")
+        row = Bono(
+            service_id=service_id,
+            name="sesion-regalo",
+            description="sessions-1",
+            session_count=1,
+            price=float(service.single_session_price or 0),
+            gift_only=True,
+            i18n={
+                "name": {"es": "Sesión regalo", "en": "Gift session"},
+                "description": {"es": "Sesión suelta de regalo", "en": "Gifted single session"},
+            },
+        )
+        db.add(row)
+        db.flush()
+        return row
     single = next((item for item in bonos if item.session_count == 1), None)
     return single or bonos[0]
 

@@ -357,6 +357,12 @@
     "singleSession": "Sesión suelta",
     "gifted": "Regalo asignado.",
     "giftError": "No se ha podido asignar el regalo.",
+    "errors": {
+      "booking.bonoRequired": "Este servicio no tiene bonos configurados. Crea un bono en Servicios.",
+      "booking.serviceInactive": "Este servicio está desactivado.",
+      "booking.noSessions": "El bono no tiene sesiones disponibles.",
+      "booking.expiredBono": "El bono está caducado."
+    },
     "confirmGiftTitle": "Regalar al cliente",
     "confirmGiftPackMessage": "Se asignará este bono al cliente.",
     "confirmGiftSingleMessage": "Se asignará una sesión de regalo de este servicio.",

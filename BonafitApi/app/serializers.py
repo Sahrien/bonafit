@@ -114,6 +114,7 @@ def bono_out(row: Bono, language: str = DEFAULT_LANGUAGE) -> BonoOut:
         description=resolve_text(row.description, i18n, "description", language),
         sessionCount=row.session_count,
         price=float(row.price),
+        giftOnly=bool(row.gift_only),
         i18n=i18n if isinstance(i18n, dict) else {},
     )
 

@@ -7,7 +7,8 @@ export interface BonoDto {
   description: string;
   sessionCount: number;
   price: number;
+  giftOnly?: boolean;
   i18n?: CatalogI18n;
 }
 
-export type BonoWriteDto = Omit<BonoDto, 'id'>;
+export type BonoWriteDto = Omit<BonoDto, 'id' | 'giftOnly'>;

@@ -178,6 +178,7 @@ class BonoOut(BaseModel):
     description: str
     sessionCount: int
     price: float
+    giftOnly: bool = False
     i18n: dict[str, dict[str, str]] = Field(default_factory=dict)
 
 
