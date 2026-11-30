@@ -112,10 +112,6 @@ class ClientService:
                     must_change_password=True,
                 )
             )
-            try:
-                self._emailer.send_temporary_password(email, display, password)
-            except Exception:
-                pass
             return client_out(client, temporary_password=password)
 
     def update_client(self, client_id: str, payload: ClientWrite, user: CurrentUser) -> ClientOut:
