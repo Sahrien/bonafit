@@ -408,14 +408,20 @@ class BrandingOut(BaseModel):
     studioName: str
     slogan: str
     primaryHex: str
+    primaryHexDark: str
+    primaryContainerHex: str
+    primaryContainerHexDark: str
     accentHex: str
+    accentHexDark: str
     surfaceHex: str
+    surfaceHexDark: str
     colorScheme: ColorScheme
     headingFont: FontChoice
     bodyFont: FontChoice
     logoUrl: str | None = None
     logoDarkUrl: str | None = None
     faviconUrl: str | None = None
+    faviconDarkUrl: str | None = None
     updatedAt: IsoDateTime
 
 
@@ -424,8 +430,13 @@ class BrandingWrite(BaseModel):
     studioName: str = Field(min_length=1, max_length=120)
     slogan: str = Field(max_length=200)
     primaryHex: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    primaryHexDark: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    primaryContainerHex: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    primaryContainerHexDark: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     accentHex: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    accentHexDark: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     surfaceHex: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    surfaceHexDark: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     colorScheme: ColorScheme
     headingFont: FontChoice = "inter"
     bodyFont: FontChoice = "inter"

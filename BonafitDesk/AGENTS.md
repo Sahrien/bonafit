@@ -18,7 +18,7 @@ src/app/testing/            # HTTP/screen spec fixtures (not a mock API)
 src/styles/_theme.scss      # Material 3 palettes + --bona-* token aliases
 ```
 
-Routes: `src/app/app.routes.ts`. Lazy-load screens with `loadComponent`. Guards: `adminGuard`, `clientGuard`, `homeRedirectGuard`, `authenticatedGuard`. Forced password-change screen: `/cambiar-clave` (no app bar). Role homes: `/admin/calendar` and `/app/agenda`. Settings: `/admin/ajustes` and `/app/ajustes`.
+Routes: `src/app/app.routes.ts`. Lazy-load screens with `loadComponent`. Guards: `adminGuard`, `clientGuard`, `homeRedirectGuard`, `authenticatedGuard`. Forced password-change screen: `/cambiar-clave` (no app bar). Role homes: `/admin/calendar` and `/app/agenda`. Settings: `/admin/settings` (legacy `/admin/ajustes` redirects) and `/app/ajustes`.
 
 Authenticated chrome is `bona-shell-app` (top bar, nav, profile menu). Admin wrapper: `modules/admin/admin-shell`. Client wrapper: `modules/portal/portal-shell`.
 

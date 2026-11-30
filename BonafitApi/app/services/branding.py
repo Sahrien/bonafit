@@ -13,8 +13,13 @@ BRANDING_ID = "branding"
 DEFAULT_STUDIO_NAME = "Bonafit"
 DEFAULT_SLOGAN = "Wellness & Longevity"
 DEFAULT_PRIMARY_HEX = "#0f766e"
+DEFAULT_PRIMARY_HEX_DARK = "#5eead4"
+DEFAULT_PRIMARY_CONTAINER_HEX = "#c2d7d3"
+DEFAULT_PRIMARY_CONTAINER_HEX_DARK = "#134e4a"
 DEFAULT_ACCENT_HEX = "#c2410c"
+DEFAULT_ACCENT_HEX_DARK = "#fb923c"
 DEFAULT_SURFACE_HEX = "#f5f3f0"
+DEFAULT_SURFACE_HEX_DARK = "#1c1917"
 DEFAULT_COLOR_SCHEME = "light"
 DEFAULT_FONT = "inter"
 MAX_ASSET_BYTES = 512 * 1024
@@ -24,8 +29,13 @@ ALLOWED_ASSET_TYPES = {
     "image/webp": ".webp",
     "image/svg+xml": ".svg",
 }
-ASSET_KINDS = frozenset({"logo", "logoDark", "favicon"})
-ASSET_FILENAMES = {"logo": "logo", "logoDark": "logo-dark", "favicon": "favicon"}
+ASSET_KINDS = frozenset({"logo", "logoDark", "favicon", "faviconDark"})
+ASSET_FILENAMES = {
+    "logo": "logo",
+    "logoDark": "logo-dark",
+    "favicon": "favicon",
+    "faviconDark": "favicon-dark",
+}
 
 
 class BrandingService:
@@ -43,8 +53,17 @@ class BrandingService:
             row.studio_name = payload.studioName.strip()
             row.slogan = payload.slogan.strip()
             row.primary_hex = payload.primaryHex.lower()
+            row.primary_container_hex = payload.primaryContainerHex.lower()
             row.accent_hex = payload.accentHex.lower()
             row.surface_hex = payload.surfaceHex.lower()
+            if payload.primaryHexDark is not None:
+                row.primary_hex_dark = payload.primaryHexDark.lower()
+            if payload.primaryContainerHexDark is not None:
+                row.primary_container_hex_dark = payload.primaryContainerHexDark.lower()
+            if payload.accentHexDark is not None:
+                row.accent_hex_dark = payload.accentHexDark.lower()
+            if payload.surfaceHexDark is not None:
+                row.surface_hex_dark = payload.surfaceHexDark.lower()
             row.color_scheme = payload.colorScheme
             row.heading_font = payload.headingFont
             row.body_font = payload.bodyFont
@@ -109,6 +128,8 @@ def _asset_path(row: Branding, kind: str) -> str | None:
         return row.logo_path
     if kind == "logoDark":
         return row.logo_dark_path
+    if kind == "faviconDark":
+        return row.favicon_dark_path
     return row.favicon_path
 
 
@@ -117,6 +138,8 @@ def _set_asset_path(row: Branding, kind: str, path: str | None) -> None:
         row.logo_path = path
     elif kind == "logoDark":
         row.logo_dark_path = path
+    elif kind == "faviconDark":
+        row.favicon_dark_path = path
     else:
         row.favicon_path = path
 
@@ -127,14 +150,20 @@ def default_branding() -> Branding:
         studio_name=DEFAULT_STUDIO_NAME,
         slogan=DEFAULT_SLOGAN,
         primary_hex=DEFAULT_PRIMARY_HEX,
+        primary_hex_dark=DEFAULT_PRIMARY_HEX_DARK,
+        primary_container_hex=DEFAULT_PRIMARY_CONTAINER_HEX,
+        primary_container_hex_dark=DEFAULT_PRIMARY_CONTAINER_HEX_DARK,
         accent_hex=DEFAULT_ACCENT_HEX,
+        accent_hex_dark=DEFAULT_ACCENT_HEX_DARK,
         surface_hex=DEFAULT_SURFACE_HEX,
+        surface_hex_dark=DEFAULT_SURFACE_HEX_DARK,
         color_scheme=DEFAULT_COLOR_SCHEME,
         heading_font=DEFAULT_FONT,
         body_font=DEFAULT_FONT,
         logo_path=None,
         logo_dark_path=None,
         favicon_path=None,
+        favicon_dark_path=None,
         updated_at=utcnow(),
     )
 

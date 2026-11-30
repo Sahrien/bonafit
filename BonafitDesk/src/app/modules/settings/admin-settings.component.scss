@@ -92,6 +92,11 @@
   }
 }
 
+.settings-theme-tabs {
+  display: block;
+  margin: var(--bona-space-4) 0 var(--bona-space-3);
+}
+
 .settings-colors,
 .settings-assets {
   display: flex;

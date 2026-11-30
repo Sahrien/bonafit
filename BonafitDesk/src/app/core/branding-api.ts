@@ -11,4 +11,6 @@ export interface BrandingApi {
   deleteLogoDark(): Observable<BrandingDto>;
   uploadFavicon(file: File): Observable<BrandingDto>;
   deleteFavicon(): Observable<BrandingDto>;
+  uploadFaviconDark(file: File): Observable<BrandingDto>;
+  deleteFaviconDark(): Observable<BrandingDto>;
 }

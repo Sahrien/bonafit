@@ -14,6 +14,7 @@ export const API_PATHS = {
   brandingLogo: 'branding/logo',
   brandingLogoDark: 'branding/logo-dark',
   brandingFavicon: 'branding/favicon',
+  brandingFaviconDark: 'branding/favicon-dark',
   trainerSchedules: 'trainer-schedules',
   scheduleDateWindows: 'schedule-date-windows',
   scheduleAbsences: 'schedule-absences',

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideDeskTranslate } from '../../core/i18n/provide-desk-translate';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 import { MOCK_BOOKING_SETTINGS, MOCK_BRANDING, MOCK_ACCOUNTS, createMockSession } from '../../testing/fixtures';
@@ -35,6 +35,8 @@ describe('AdminSettingsComponent', () => {
       'deleteLogoDark',
       'uploadFavicon',
       'deleteFavicon',
+      'uploadFaviconDark',
+      'deleteFaviconDark',
     ]);
     authApi = jasmine.createSpyObj('AuthApiService', ['getSession', 'changePassword']);
     calendarApi.getBookingSettings.and.returnValue(of(MOCK_BOOKING_SETTINGS));
@@ -71,11 +73,11 @@ describe('AdminSettingsComponent', () => {
     expect(text).toContain(SETTINGS_LITERALS.passwordTitle);
     expect(text).toContain(SETTINGS_LITERALS.saveBrand);
     expect(fixture.nativeElement.querySelectorAll('app-bona-language-switcher').length).toBe(1);
+    expect(text).toContain(SETTINGS_LITERALS.lightTheme);
+    expect(text).toContain(SETTINGS_LITERALS.darkTheme);
     expect(text).toContain(SETTINGS_LITERALS.noLogo);
-    expect(text).toContain(SETTINGS_LITERALS.noLogoDark);
     expect(text).toContain(SETTINGS_LITERALS.noFavicon);
     expect(text).not.toContain(SETTINGS_LITERALS.removeLogo);
-    expect(text).not.toContain(SETTINGS_LITERALS.removeLogoDark);
     expect(saveBrandButton(fixture.nativeElement)?.disabled).toBeTrue();
   });
 
@@ -127,6 +129,58 @@ describe('AdminSettingsComponent', () => {
     expect(brandingApi.deleteFavicon).toHaveBeenCalled();
   });
 
+  it('stages dark favicon removal until brand save', () => {
+    brandingApi.getBranding.and.returnValue(
+      of({ ...MOCK_BRANDING, faviconDarkUrl: '/uploads/branding/favicon-dark.jpg' }),
+    );
+    brandingApi.deleteFaviconDark.and.returnValue(
+      of({ ...MOCK_BRANDING, faviconDarkUrl: null }),
+    );
+    brandingApi.updateBranding.and.returnValue(of({ ...MOCK_BRANDING, faviconDarkUrl: null }));
+    const fixture = TestBed.createComponent(AdminSettingsComponent);
+    fixture.detectChanges();
+    selectThemeTab(fixture, 'dark');
+
+    fixture.nativeElement
+      .querySelector(`button[aria-label="${SETTINGS_LITERALS.removeFaviconDark}"]`)
+      .click();
+    fixture.detectChanges();
+
+    expect(brandingApi.deleteFaviconDark).not.toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector(
+        `button[aria-label="${SETTINGS_LITERALS.removeFaviconDark}"]`,
+      ),
+    ).toBeFalsy();
+
+    saveBrandButton(fixture.nativeElement)?.click();
+    fixture.detectChanges();
+
+    expect(brandingApi.deleteFaviconDark).toHaveBeenCalled();
+  });
+
+  it('uploads a staged dark favicon only when brand changes are saved', () => {
+    const file = new File(['favicon-dark'], 'favicon-dark.png', { type: 'image/png' });
+    brandingApi.uploadFaviconDark.and.returnValue(
+      of({ ...MOCK_BRANDING, faviconDarkUrl: '/uploads/branding/favicon-dark.png' }),
+    );
+    const fixture = TestBed.createComponent(AdminSettingsComponent);
+    fixture.detectChanges();
+    selectThemeTab(fixture, 'dark');
+
+    pickFile(fixture.nativeElement, 'faviconDark', file);
+    fixture.detectChanges();
+
+    expect(brandingApi.uploadFaviconDark).not.toHaveBeenCalled();
+    expect(saveBrandButton(fixture.nativeElement)?.disabled).toBeFalse();
+
+    saveBrandButton(fixture.nativeElement)?.click();
+    fixture.detectChanges();
+
+    expect(brandingApi.updateBranding).toHaveBeenCalled();
+    expect(brandingApi.uploadFaviconDark).toHaveBeenCalledWith(file);
+  });
+
   it('uploads a staged logo only when brand changes are saved', () => {
     const file = new File(['logo'], 'logo.png', { type: 'image/png' });
     brandingApi.uploadLogo.and.returnValue(of({ ...MOCK_BRANDING, logoUrl: '/uploads/branding/logo.png' }));
@@ -153,6 +207,7 @@ describe('AdminSettingsComponent', () => {
     );
     const fixture = TestBed.createComponent(AdminSettingsComponent);
     fixture.detectChanges();
+    selectThemeTab(fixture, 'dark');
 
     pickFile(fixture.nativeElement, 'logoDark', file);
     fixture.detectChanges();
@@ -173,6 +228,7 @@ describe('AdminSettingsComponent', () => {
     brandingApi.deleteLogoDark.and.returnValue(of({ ...MOCK_BRANDING, logoDarkUrl: null }));
     const fixture = TestBed.createComponent(AdminSettingsComponent);
     fixture.detectChanges();
+    selectThemeTab(fixture, 'dark');
 
     fixture.nativeElement
       .querySelector(`button[aria-label="${SETTINGS_LITERALS.removeLogoDark}"]`)
@@ -220,7 +276,7 @@ describe('AdminSettingsComponent', () => {
     fixture.detectChanges();
 
     const hex = fixture.nativeElement.querySelector(
-      `input.settings-color__hex[aria-label="${SETTINGS_LITERALS.primaryColor}"]`,
+      `input.settings-color__hex[aria-label="${SETTINGS_LITERALS.primaryColor}${SETTINGS_LITERALS.lightSuffix}"]`,
     ) as HTMLInputElement;
     hex.value = '#111111';
     hex.dispatchEvent(new Event('input'));
@@ -235,6 +291,69 @@ describe('AdminSettingsComponent', () => {
     expect(brandingApi.updateBranding.calls.mostRecent().args[0].primaryHex).toBe('#111111');
   });
 
+  it('saves the dark palette from the dark tab', () => {
+    brandingApi.updateBranding.and.returnValue(
+      of({ ...MOCK_BRANDING, primaryHexDark: '#334455' }),
+    );
+    const fixture = TestBed.createComponent(AdminSettingsComponent);
+    fixture.detectChanges();
+    selectThemeTab(fixture, 'dark');
+
+    const hex = fixture.nativeElement.querySelector(
+      `input.settings-color__hex[aria-label="${SETTINGS_LITERALS.primaryColor}${SETTINGS_LITERALS.darkSuffix}"]`,
+    ) as HTMLInputElement;
+    hex.value = '#334455';
+    hex.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    saveBrandButton(fixture.nativeElement)?.click();
+    fixture.detectChanges();
+
+    expect(brandingApi.updateBranding.calls.mostRecent().args[0].primaryHexDark).toBe('#334455');
+    expect(brandingApi.updateBranding.calls.mostRecent().args[0].primaryHex).toBe(
+      MOCK_BRANDING.primaryHex,
+    );
+  });
+
+  it('shows the same theme-specific fields on both tabs', () => {
+    const fixture = TestBed.createComponent(AdminSettingsComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.settings-color').length).toBe(4);
+    expect(fixture.nativeElement.querySelector('.settings-asset__tile--logo')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.settings-asset__tile--favicon')).toBeTruthy();
+
+    selectThemeTab(fixture, 'dark');
+
+    expect(fixture.nativeElement.querySelectorAll('.settings-color').length).toBe(4);
+    expect(fixture.nativeElement.querySelector('.settings-asset__tile--logo-dark')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.settings-asset__tile--favicon-dark')).toBeTruthy();
+  });
+
+  it('saves the primary container color from the brand save bar', () => {
+    brandingApi.updateBranding.and.returnValue(
+      of({ ...MOCK_BRANDING, primaryContainerHex: '#ddeeff' }),
+    );
+    const fixture = TestBed.createComponent(AdminSettingsComponent);
+    fixture.detectChanges();
+
+    const hex = fixture.nativeElement.querySelector(
+      `input.settings-color__hex[aria-label="${SETTINGS_LITERALS.primaryContainerColor}${SETTINGS_LITERALS.lightSuffix}"]`,
+    ) as HTMLInputElement;
+    hex.value = '#ddeeff';
+    hex.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const saveBrand = saveBrandButton(fixture.nativeElement);
+    expect(saveBrand?.disabled).toBeFalse();
+    saveBrand?.click();
+    fixture.detectChanges();
+
+    expect(brandingApi.updateBranding.calls.mostRecent().args[0].primaryContainerHex).toBe(
+      '#ddeeff',
+    );
+  });
+
   it('asks for confirmation when leaving with unsaved brand changes', () => {
     const fixture = TestBed.createComponent(AdminSettingsComponent);
     fixture.detectChanges();
@@ -243,7 +362,7 @@ describe('AdminSettingsComponent', () => {
     expect(fixture.componentInstance.confirmLeaveIfDirty()).toBeTrue();
 
     const hex = fixture.nativeElement.querySelector(
-      `input.settings-color__hex[aria-label="${SETTINGS_LITERALS.primaryColor}"]`,
+      `input.settings-color__hex[aria-label="${SETTINGS_LITERALS.primaryColor}${SETTINGS_LITERALS.lightSuffix}"]`,
     ) as HTMLInputElement;
     hex.value = '#111111';
     hex.dispatchEvent(new Event('input'));
@@ -299,6 +418,14 @@ describe('AdminSettingsComponent', () => {
   });
 });
 
+function selectThemeTab(
+  fixture: ComponentFixture<AdminSettingsComponent>,
+  theme: 'light' | 'dark',
+): void {
+  fixture.componentInstance.onThemeTabChange(theme);
+  fixture.detectChanges();
+}
+
 function saveBrandButton(root: HTMLElement): HTMLButtonElement | undefined {
   return Array.from(root.querySelectorAll('app-bona-button button') as NodeListOf<HTMLButtonElement>).find((button) =>
     button.textContent?.includes(SETTINGS_LITERALS.saveBrand),
@@ -311,13 +438,19 @@ function typographySaveButton(root: HTMLElement): HTMLButtonElement | undefined 
   );
 }
 
-function pickFile(root: HTMLElement, kind: 'logo' | 'logoDark' | 'favicon', file: File): void {
+function pickFile(
+  root: HTMLElement,
+  kind: 'logo' | 'logoDark' | 'favicon' | 'faviconDark',
+  file: File,
+): void {
   const selector =
-    kind === 'favicon'
-      ? '.settings-asset__tile--favicon'
-      : kind === 'logoDark'
-        ? '.settings-asset__tile--logo-dark'
-        : '.settings-asset__tile--logo:not(.settings-asset__tile--logo-dark)';
+    kind === 'faviconDark'
+      ? '.settings-asset__tile--favicon-dark'
+      : kind === 'favicon'
+        ? '.settings-asset__tile--favicon:not(.settings-asset__tile--favicon-dark)'
+        : kind === 'logoDark'
+          ? '.settings-asset__tile--logo-dark'
+          : '.settings-asset__tile--logo:not(.settings-asset__tile--logo-dark)';
   const tile = root.querySelector(selector)?.parentElement;
   const input = tile?.querySelector('input[type="file"]') as HTMLInputElement;
   const transfer = new DataTransfer();

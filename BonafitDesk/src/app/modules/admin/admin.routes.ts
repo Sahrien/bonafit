@@ -59,8 +59,9 @@ export const ADMIN_ROUTES: Routes = [
       import('../accounting/accounting.component').then((m) => m.AccountingComponent),
     canDeactivate: [adminAccountingLeaveGuard],
   },
+  { path: 'ajustes', pathMatch: 'full', redirectTo: 'settings' },
   {
-    path: 'ajustes',
+    path: 'settings',
     loadComponent: () =>
       import('../settings/admin-settings.component').then((m) => m.AdminSettingsComponent),
     canDeactivate: [adminSettingsLeaveGuard],

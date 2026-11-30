@@ -1,6 +1,7 @@
 import { Type } from '@angular/core';
 import { Route, Routes } from '@angular/router';
 import { routes } from './app.routes';
+import { ADMIN_ROUTES } from './modules/admin/admin.routes';
 
 interface LoadedRoute {
   path: string;
@@ -69,7 +70,10 @@ describe('app routes', () => {
       jasmine.objectContaining({ path: 'admin/contabilidad', name: 'AccountingComponent' }),
     );
     expect(loaded).toContain(
-      jasmine.objectContaining({ path: 'admin/ajustes', name: 'AdminSettingsComponent' }),
+      jasmine.objectContaining({ path: 'admin/settings', name: 'AdminSettingsComponent' }),
+    );
+    expect(ADMIN_ROUTES).toContain(
+      jasmine.objectContaining({ path: 'ajustes', redirectTo: 'settings' }),
     );
   });
 

@@ -10,6 +10,7 @@ import { BonaFontPickerComponent } from '../../components/bona-font-picker/bona-
 import { BonaFormComponent, BonaFormValue } from '../../components/bona-form/bona-form.component';
 import { BonaLanguageSwitcherComponent } from '../../components/bona-language-switcher/bona-language-switcher.component';
 import { BonaPageComponent } from '../../components/bona-page/bona-page.component';
+import { BonaTabsComponent } from '../../components/bona-tabs/bona-tabs.component';
 import { BonaToast } from '../../components/bona-toast/bona-toast.service';
 import { BrandThemeService, apiAssetUrl } from '../../core/brand-theme.service';
 import { contrastOn } from '../../core/brand-contrast';
@@ -38,6 +39,7 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
     BonaButtonComponent,
     PasswordChangeFormComponent,
     BonaLanguageSwitcherComponent,
+    BonaTabsComponent,
     MatIconButton,
     MatIcon,
   ],
@@ -79,11 +81,22 @@ export class AdminSettingsComponent {
     bodyFont: 'inter',
   });
   readonly primaryHex = signal('#0f766e');
+  readonly primaryHexDark = signal('#5eead4');
+  readonly primaryContainerHex = signal('#c2d7d3');
+  readonly primaryContainerHexDark = signal('#134e4a');
   readonly accentHex = signal('#c2410c');
+  readonly accentHexDark = signal('#fb923c');
   readonly surfaceHex = signal('#f5f3f0');
+  readonly surfaceHexDark = signal('#1c1917');
+  readonly activeThemeTab = signal<'light' | 'dark'>('light');
+  readonly themeTabs = computed(() => [
+    { id: 'light', label: this.literals.lightTheme },
+    { id: 'dark', label: this.literals.darkTheme },
+  ]);
   private readonly savedLogoHref = signal<string | null>(null);
   private readonly savedLogoDarkHref = signal<string | null>(null);
   private readonly savedFaviconHref = signal<string | null>(null);
+  private readonly savedFaviconDarkHref = signal<string | null>(null);
   private readonly pendingLogoFile = signal<File | null>(null);
   private readonly pendingLogoUrl = signal<string | null>(null);
   private readonly pendingLogoRemove = signal(false);
@@ -93,6 +106,9 @@ export class AdminSettingsComponent {
   private readonly pendingFaviconFile = signal<File | null>(null);
   private readonly pendingFaviconUrl = signal<string | null>(null);
   private readonly pendingFaviconRemove = signal(false);
+  private readonly pendingFaviconDarkFile = signal<File | null>(null);
+  private readonly pendingFaviconDarkUrl = signal<string | null>(null);
+  private readonly pendingFaviconDarkRemove = signal(false);
   readonly logoHref = computed(() => {
     const pending = this.pendingLogoUrl();
     if (pending) {
@@ -114,6 +130,13 @@ export class AdminSettingsComponent {
     }
     return this.pendingFaviconRemove() ? null : this.savedFaviconHref();
   });
+  readonly faviconDarkHref = computed(() => {
+    const pending = this.pendingFaviconDarkUrl();
+    if (pending) {
+      return pending;
+    }
+    return this.pendingFaviconDarkRemove() ? null : this.savedFaviconDarkHref();
+  });
   private readonly brandSnapshot = signal('');
   readonly brandFingerprint = computed(() =>
     JSON.stringify({
@@ -121,11 +144,20 @@ export class AdminSettingsComponent {
       slogan: (this.brandForm()['slogan'] ?? '').trim(),
       colorScheme: this.brandForm()['colorScheme'] ?? 'light',
       primaryHex: this.primaryHex().trim().toLowerCase(),
+      primaryHexDark: this.primaryHexDark().trim().toLowerCase(),
+      primaryContainerHex: this.primaryContainerHex().trim().toLowerCase(),
+      primaryContainerHexDark: this.primaryContainerHexDark().trim().toLowerCase(),
       accentHex: this.accentHex().trim().toLowerCase(),
+      accentHexDark: this.accentHexDark().trim().toLowerCase(),
       surfaceHex: this.surfaceHex().trim().toLowerCase(),
+      surfaceHexDark: this.surfaceHexDark().trim().toLowerCase(),
       logo: this.assetToken(this.pendingLogoFile(), this.pendingLogoRemove()),
       logoDark: this.assetToken(this.pendingLogoDarkFile(), this.pendingLogoDarkRemove()),
       favicon: this.assetToken(this.pendingFaviconFile(), this.pendingFaviconRemove()),
+      faviconDark: this.assetToken(
+        this.pendingFaviconDarkFile(),
+        this.pendingFaviconDarkRemove(),
+      ),
     }),
   );
   readonly brandDirty = computed(() => this.brandFingerprint() !== this.brandSnapshot());
@@ -141,7 +173,22 @@ export class AdminSettingsComponent {
   );
   readonly headingFontStack = computed(() => brandFontStack(this.typographyForm()['headingFont']));
   readonly bodyFontStack = computed(() => brandFontStack(this.typographyForm()['bodyFont']));
-  readonly previewDark = computed(() => this.brandTheme.resolvedScheme() === 'dark');
+  readonly previewDark = computed(() => this.activeThemeTab() === 'dark');
+  readonly previewPrimary = computed(() =>
+    this.pickerHex(this.previewDark() ? this.primaryHexDark() : this.primaryHex()),
+  );
+  readonly previewPrimaryContainer = computed(() =>
+    this.pickerHex(
+      this.previewDark() ? this.primaryContainerHexDark() : this.primaryContainerHex(),
+    ),
+  );
+  readonly previewOnPrimaryContainer = computed(() =>
+    contrastOn(this.previewPrimaryContainer()),
+  );
+  readonly previewAccent = computed(() =>
+    this.pickerHex(this.previewDark() ? this.accentHexDark() : this.accentHex()),
+  );
+  readonly previewOnAccent = computed(() => contrastOn(this.previewAccent()));
 
   readonly bookingFields = computed<BonaFieldDefinition[]>(() => [
     { key: 'nextDayCutoffTime', label: this.literals.cutoffTime, type: 'time', required: true },
@@ -197,6 +244,12 @@ export class AdminSettingsComponent {
     this.brandForm.set(value);
   }
 
+  onThemeTabChange(id: string): void {
+    if (id === 'light' || id === 'dark') {
+      this.activeThemeTab.set(id);
+    }
+  }
+
   onHeadingFontChange(font: string): void {
     this.typographyForm.update((value) => ({ ...value, headingFont: font }));
   }
@@ -207,6 +260,10 @@ export class AdminSettingsComponent {
 
   onPrimaryColor(event: Event): void {
     this.primaryHex.set((event.target as HTMLInputElement).value);
+  }
+
+  onPrimaryContainerColor(event: Event): void {
+    this.primaryContainerHex.set((event.target as HTMLInputElement).value);
   }
 
   onAccentColor(event: Event): void {
@@ -221,6 +278,10 @@ export class AdminSettingsComponent {
     this.primaryHex.set((event.target as HTMLInputElement).value);
   }
 
+  onPrimaryContainerHex(event: Event): void {
+    this.primaryContainerHex.set((event.target as HTMLInputElement).value);
+  }
+
   onAccentHex(event: Event): void {
     this.accentHex.set((event.target as HTMLInputElement).value);
   }
@@ -229,16 +290,44 @@ export class AdminSettingsComponent {
     this.surfaceHex.set((event.target as HTMLInputElement).value);
   }
 
+  onPrimaryDarkColor(event: Event): void {
+    this.primaryHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onPrimaryContainerDarkColor(event: Event): void {
+    this.primaryContainerHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onAccentDarkColor(event: Event): void {
+    this.accentHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onSurfaceDarkColor(event: Event): void {
+    this.surfaceHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onPrimaryDarkHex(event: Event): void {
+    this.primaryHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onPrimaryContainerDarkHex(event: Event): void {
+    this.primaryContainerHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onAccentDarkHex(event: Event): void {
+    this.accentHexDark.set((event.target as HTMLInputElement).value);
+  }
+
+  onSurfaceDarkHex(event: Event): void {
+    this.surfaceHexDark.set((event.target as HTMLInputElement).value);
+  }
+
   pickerHex(value: string): string {
     return this.normalizeHex(value) ?? '#000000';
   }
 
   hexInvalid(value: string): boolean {
     return value.trim().length > 0 && !this.normalizeHex(value);
-  }
-
-  accentOnColor(): string {
-    return contrastOn(this.pickerHex(this.accentHex()));
   }
 
   onSaveBooking(value: BonaFormValue): void {
@@ -329,6 +418,14 @@ export class AdminSettingsComponent {
     this.stageRemove('favicon');
   }
 
+  onFaviconDarkSelected(event: Event): void {
+    this.stageAsset(event, 'faviconDark');
+  }
+
+  onRemoveFaviconDark(): void {
+    this.stageRemove('faviconDark');
+  }
+
   onPasswordSaved(): void {
     this.toast.success(this.literals.passwordSaved);
   }
@@ -372,6 +469,12 @@ export class AdminSettingsComponent {
     } else if (this.pendingFaviconRemove()) {
       ops.push(this.brandingApi.deleteFavicon());
     }
+    const faviconDarkFile = this.pendingFaviconDarkFile();
+    if (faviconDarkFile) {
+      ops.push(this.brandingApi.uploadFaviconDark(faviconDarkFile));
+    } else if (this.pendingFaviconDarkRemove()) {
+      ops.push(this.brandingApi.deleteFaviconDark());
+    }
     return ops;
   }
 
@@ -380,15 +483,30 @@ export class AdminSettingsComponent {
     const slogan = (value['slogan'] ?? '').trim();
     const colorScheme = (value['colorScheme'] ?? 'light') as ColorScheme;
     const primaryHex = this.normalizeHex(this.primaryHex());
+    const primaryHexDark = this.normalizeHex(this.primaryHexDark());
+    const primaryContainerHex = this.normalizeHex(this.primaryContainerHex());
+    const primaryContainerHexDark = this.normalizeHex(this.primaryContainerHexDark());
     const accentHex = this.normalizeHex(this.accentHex());
+    const accentHexDark = this.normalizeHex(this.accentHexDark());
     const surfaceHex = this.normalizeHex(this.surfaceHex());
+    const surfaceHexDark = this.normalizeHex(this.surfaceHexDark());
     const headingFont = String(this.typographyForm()['headingFont'] ?? '');
     const bodyFont = String(this.typographyForm()['bodyFont'] ?? '');
     if (!headingFont || !bodyFont || !isBrandFontId(headingFont) || !isBrandFontId(bodyFont)) {
       this.toast.error(this.literals.errorFont);
       return null;
     }
-    if (!studioName || !primaryHex || !accentHex || !surfaceHex) {
+    if (
+      !studioName ||
+      !primaryHex ||
+      !primaryHexDark ||
+      !primaryContainerHex ||
+      !primaryContainerHexDark ||
+      !accentHex ||
+      !accentHexDark ||
+      !surfaceHex ||
+      !surfaceHexDark
+    ) {
       this.toast.error(!studioName ? this.literals.errorRequired : this.literals.errorColor);
       return null;
     }
@@ -396,8 +514,13 @@ export class AdminSettingsComponent {
       studioName,
       slogan,
       primaryHex,
+      primaryHexDark,
+      primaryContainerHex,
+      primaryContainerHexDark,
       accentHex,
+      accentHexDark,
       surfaceHex,
+      surfaceHexDark,
       colorScheme,
       headingFont,
       bodyFont,
@@ -411,11 +534,22 @@ export class AdminSettingsComponent {
       colorScheme: branding.colorScheme,
     });
     this.primaryHex.set(branding.primaryHex);
+    this.primaryHexDark.set(branding.primaryHexDark || branding.primaryHex);
+    this.primaryContainerHex.set(branding.primaryContainerHex || branding.primaryHex);
+    this.primaryContainerHexDark.set(
+      branding.primaryContainerHexDark ||
+        branding.primaryContainerHex ||
+        branding.primaryHexDark ||
+        branding.primaryHex,
+    );
     this.accentHex.set(branding.accentHex);
+    this.accentHexDark.set(branding.accentHexDark || branding.accentHex);
     this.surfaceHex.set(branding.surfaceHex);
+    this.surfaceHexDark.set(branding.surfaceHexDark || '#1c1917');
     this.savedLogoHref.set(apiAssetUrl(branding.logoUrl));
     this.savedLogoDarkHref.set(apiAssetUrl(branding.logoDarkUrl));
     this.savedFaviconHref.set(apiAssetUrl(branding.faviconUrl));
+    this.savedFaviconDarkHref.set(apiAssetUrl(branding.faviconDarkUrl));
     this.applyTypographyFields(branding);
   }
 
@@ -446,7 +580,7 @@ export class AdminSettingsComponent {
     return remove ? 'remove' : 'keep';
   }
 
-  private stageAsset(event: Event, kind: 'logo' | 'logoDark' | 'favicon'): void {
+  private stageAsset(event: Event, kind: 'logo' | 'logoDark' | 'favicon' | 'faviconDark'): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
@@ -467,13 +601,20 @@ export class AdminSettingsComponent {
       this.pendingLogoDarkRemove.set(false);
       return;
     }
+    if (kind === 'faviconDark') {
+      this.revokeUrl(this.pendingFaviconDarkUrl());
+      this.pendingFaviconDarkFile.set(file);
+      this.pendingFaviconDarkUrl.set(URL.createObjectURL(file));
+      this.pendingFaviconDarkRemove.set(false);
+      return;
+    }
     this.revokeUrl(this.pendingFaviconUrl());
     this.pendingFaviconFile.set(file);
     this.pendingFaviconUrl.set(URL.createObjectURL(file));
     this.pendingFaviconRemove.set(false);
   }
 
-  private stageRemove(kind: 'logo' | 'logoDark' | 'favicon'): void {
+  private stageRemove(kind: 'logo' | 'logoDark' | 'favicon' | 'faviconDark'): void {
     if (kind === 'logo') {
       if (this.pendingLogoFile() || this.pendingLogoUrl()) {
         this.revokeUrl(this.pendingLogoUrl());
@@ -495,6 +636,18 @@ export class AdminSettingsComponent {
       }
       if (this.savedLogoDarkHref()) {
         this.pendingLogoDarkRemove.set(true);
+      }
+      return;
+    }
+    if (kind === 'faviconDark') {
+      if (this.pendingFaviconDarkFile() || this.pendingFaviconDarkUrl()) {
+        this.revokeUrl(this.pendingFaviconDarkUrl());
+        this.pendingFaviconDarkFile.set(null);
+        this.pendingFaviconDarkUrl.set(null);
+        return;
+      }
+      if (this.savedFaviconDarkHref()) {
+        this.pendingFaviconDarkRemove.set(true);
       }
       return;
     }
@@ -520,12 +673,16 @@ export class AdminSettingsComponent {
     this.pendingFaviconFile.set(null);
     this.pendingFaviconUrl.set(null);
     this.pendingFaviconRemove.set(false);
+    this.pendingFaviconDarkFile.set(null);
+    this.pendingFaviconDarkUrl.set(null);
+    this.pendingFaviconDarkRemove.set(false);
   }
 
   private revokePendingUrls(): void {
     this.revokeUrl(this.pendingLogoUrl());
     this.revokeUrl(this.pendingLogoDarkUrl());
     this.revokeUrl(this.pendingFaviconUrl());
+    this.revokeUrl(this.pendingFaviconDarkUrl());
   }
 
   private revokeUrl(href: string | null): void {

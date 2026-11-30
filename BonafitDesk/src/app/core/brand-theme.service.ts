@@ -17,6 +17,7 @@ export class BrandThemeService {
 
   private readonly brandingState = signal<BrandingDto>(readCachedBranding());
   private readonly schemeOverride = signal<ColorScheme | null>(readSchemeOverride());
+  private readonly systemDark = signal(prefersDark());
 
   readonly branding = this.brandingState.asReadonly();
   readonly studioName = computed(() => this.brandingState().studioName);
@@ -24,19 +25,24 @@ export class BrandThemeService {
   readonly logoHref = computed(() =>
     apiAssetUrl(logoForScheme(this.brandingState(), this.resolvedScheme())),
   );
-  readonly markHref = computed(() => apiAssetUrl(this.brandingState().faviconUrl));
-  readonly faviconHref = computed(() => apiAssetUrl(this.brandingState().faviconUrl));
+  readonly faviconHref = computed(() =>
+    apiAssetUrl(faviconForScheme(this.brandingState(), this.resolvedScheme())),
+  );
+  readonly markHref = computed(() => this.faviconHref());
   readonly faviconSrc = computed(() => this.faviconHref() ?? 'favicon.ico');
   readonly preferredScheme = computed(
     () => this.schemeOverride() ?? this.brandingState().colorScheme,
   );
-  readonly resolvedScheme = computed(() => resolveScheme(this.preferredScheme()));
+  readonly resolvedScheme = computed(() =>
+    resolveScheme(this.preferredScheme(), this.systemDark()),
+  );
   readonly schemeToggleLabel = computed(() => this.preferredScheme());
 
   constructor() {
     this.paint(this.brandingState());
     if (typeof window !== 'undefined') {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+        this.systemDark.set(event.matches);
         if (this.preferredScheme() === 'system') {
           this.paint(this.brandingState());
         }
@@ -72,38 +78,102 @@ export class BrandThemeService {
       return;
     }
     const root = document.documentElement;
-    const primary = row.primaryHex;
-    const accent = row.accentHex;
+    const scheme = this.resolvedScheme();
+    const colors = paletteForScheme(row, scheme);
+    const primary = colors.primary;
+    const primaryContainer = colors.primaryContainer;
+    const accent = colors.accent;
     const onPrimary = contrastOn(primary);
+    const onPrimaryContainer = contrastOn(primaryContainer);
     const onAccent = contrastOn(accent);
-    const scheme = resolveScheme(this.schemeOverride() ?? row.colorScheme);
+    const surfaces = surfacePalette(colors.surface);
 
     root.style.setProperty('--bona-font-body', brandFontStack(row.bodyFont));
     root.style.setProperty('--bona-font-heading', brandFontStack(row.headingFont));
     root.style.setProperty('--bona-font-family', brandFontStack(row.bodyFont));
     root.style.setProperty('--bona-color-primary', primary);
     root.style.setProperty('--bona-color-primary-contrast', onPrimary);
+    root.style.setProperty('--bona-color-primary-container', primaryContainer);
+    root.style.setProperty('--bona-color-on-primary-container', onPrimaryContainer);
     root.style.setProperty('--bona-color-rail', primary);
     root.style.setProperty('--bona-color-accent', accent);
     root.style.setProperty('--bona-color-accent-contrast', onAccent);
     root.style.setProperty('--mat-sys-primary', primary);
     root.style.setProperty('--mat-sys-on-primary', onPrimary);
-    root.style.setProperty(
-      '--mat-sys-primary-container',
-      `color-mix(in srgb, ${primary} 22%, var(--mat-sys-surface))`,
-    );
+    root.style.setProperty('--mat-sys-primary-container', primaryContainer);
+    root.style.setProperty('--mat-sys-on-primary-container', onPrimaryContainer);
+    root.style.setProperty('--mat-sys-secondary-container', primaryContainer);
+    root.style.setProperty('--mat-sys-on-secondary-container', onPrimaryContainer);
     root.style.setProperty('--mat-sys-tertiary', accent);
     root.style.setProperty('--mat-sys-on-tertiary', onAccent);
+    root.style.setProperty(
+      '--mat-sys-tertiary-container',
+      `color-mix(in srgb, ${accent} 20%, ${surfaces.surface})`,
+    );
+    root.style.setProperty('--mat-sys-on-tertiary-container', surfaces.on);
+    root.style.setProperty('--mat-sys-surface', surfaces.surface);
+    root.style.setProperty('--mat-sys-surface-container-lowest', surfaces.lowest);
+    root.style.setProperty('--mat-sys-surface-container-low', surfaces.low);
+    root.style.setProperty('--mat-sys-surface-container', surfaces.container);
+    root.style.setProperty('--mat-sys-surface-container-high', surfaces.high);
+    root.style.setProperty('--mat-sys-surface-container-highest', surfaces.highest);
+    root.style.setProperty('--mat-sys-surface-variant', surfaces.variant);
+    root.style.setProperty('--mat-sys-on-surface', surfaces.on);
+    root.style.setProperty('--mat-sys-on-surface-variant', surfaces.onVariant);
+    root.style.setProperty('--mat-sys-outline', surfaces.outline);
+    root.style.setProperty('--mat-sys-outline-variant', surfaces.outlineVariant);
     root.style.colorScheme = scheme;
     root.dataset['bonaScheme'] = scheme;
 
     this.title.setTitle(row.studioName);
-    setFavicon(apiAssetUrl(row.faviconUrl));
+    setFavicon(apiAssetUrl(faviconForScheme(row, scheme)));
   }
 }
 
 function logoForScheme(row: BrandingDto, scheme: 'light' | 'dark'): string | null {
   return scheme === 'dark' ? row.logoDarkUrl ?? row.logoUrl : row.logoUrl;
+}
+
+function faviconForScheme(row: BrandingDto, scheme: 'light' | 'dark'): string | null {
+  return scheme === 'dark' ? row.faviconDarkUrl ?? row.faviconUrl : row.faviconUrl;
+}
+
+function paletteForScheme(row: BrandingDto, scheme: 'light' | 'dark') {
+  if (scheme === 'dark') {
+    return {
+      primary: row.primaryHexDark || row.primaryHex,
+      primaryContainer:
+        row.primaryContainerHexDark || row.primaryContainerHex || row.primaryHex,
+      accent: row.accentHexDark || row.accentHex,
+      surface: row.surfaceHexDark || '#1c1917',
+    };
+  }
+  return {
+    primary: row.primaryHex,
+    primaryContainer: row.primaryContainerHex || row.primaryHex,
+    accent: row.accentHex,
+    surface: row.surfaceHex,
+  };
+}
+
+function surfacePalette(hex: string) {
+  const dark = contrastOn(hex) === '#ffffff';
+  const on = dark ? '#f4f4f5' : contrastOn(hex);
+  return {
+    surface: hex,
+    lowest: dark
+      ? `color-mix(in srgb, ${hex} 80%, #000000)`
+      : `color-mix(in srgb, ${hex} 55%, #ffffff)`,
+    low: `color-mix(in srgb, ${hex} 94%, ${on})`,
+    container: `color-mix(in srgb, ${hex} 90%, ${on})`,
+    high: `color-mix(in srgb, ${hex} 86%, ${on})`,
+    highest: `color-mix(in srgb, ${hex} 82%, ${on})`,
+    variant: `color-mix(in srgb, ${hex} 76%, ${on})`,
+    on,
+    onVariant: `color-mix(in srgb, ${on} 72%, ${hex})`,
+    outline: `color-mix(in srgb, ${on} 55%, ${hex})`,
+    outlineVariant: `color-mix(in srgb, ${on} 24%, ${hex})`,
+  };
 }
 
 export function apiAssetUrl(path: string | null | undefined): string | null {
@@ -118,13 +188,14 @@ export function apiAssetUrl(path: string | null | undefined): string | null {
   return `${base}${relative}`;
 }
 
-function resolveScheme(scheme: ColorScheme): 'light' | 'dark' {
-  if (scheme === 'system') {
-    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
-  }
-  return scheme;
+function prefersDark(): boolean {
+  return (
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+}
+
+function resolveScheme(scheme: ColorScheme, systemDark: boolean): 'light' | 'dark' {
+  return scheme === 'system' ? (systemDark ? 'dark' : 'light') : scheme;
 }
 
 function readCachedBranding(): BrandingDto {

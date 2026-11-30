@@ -57,6 +57,10 @@ html {
   --bona-color-border: var(--mat-sys-outline);
   --bona-color-primary: var(--mat-sys-primary);
   --bona-color-primary-contrast: var(--mat-sys-on-primary);
+  --bona-color-primary-container: var(--mat-sys-primary-container);
+  --bona-color-on-primary-container: var(--mat-sys-on-primary-container);
+  --bona-color-secondary-container: var(--mat-sys-secondary-container);
+  --bona-color-on-secondary-container: var(--mat-sys-on-secondary-container);
   --bona-color-tint: color-mix(in srgb, var(--bona-color-primary) 8%, var(--bona-color-surface));
   --bona-color-tint-strong: color-mix(in srgb, var(--bona-color-primary) 14%, var(--bona-color-surface));
   --bona-color-tint-border: color-mix(in srgb, var(--bona-color-primary) 28%, var(--bona-color-border));

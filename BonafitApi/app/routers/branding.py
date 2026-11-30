@@ -104,3 +104,26 @@ def delete_favicon(
 ) -> BrandingOut:
     auth_service.require_admin(authorization)
     return branding_service.delete_asset("favicon")
+
+
+@router.post("/branding/favicon-dark", response_model=BrandingOut)
+@inject
+def upload_favicon_dark(
+    branding_service: BrandingSvc,
+    auth_service: AuthSvc,
+    file: UploadFile = File(...),
+    authorization: AuthorizationHeader = None,
+) -> BrandingOut:
+    auth_service.require_admin(authorization)
+    return branding_service.save_asset("faviconDark", file)
+
+
+@router.delete("/branding/favicon-dark", response_model=BrandingOut)
+@inject
+def delete_favicon_dark(
+    branding_service: BrandingSvc,
+    auth_service: AuthSvc,
+    authorization: AuthorizationHeader = None,
+) -> BrandingOut:
+    auth_service.require_admin(authorization)
+    return branding_service.delete_asset("faviconDark")

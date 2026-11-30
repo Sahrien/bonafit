@@ -22,11 +22,27 @@ describe('BrandThemeService', () => {
 
   afterEach(() => {
     localStorage.clear();
-    document.documentElement.style.removeProperty('--bona-color-primary');
-    document.documentElement.style.removeProperty('--bona-font-heading');
-    document.documentElement.style.removeProperty('--bona-font-body');
-    document.documentElement.style.removeProperty('--bona-font-family');
-    document.documentElement.style.colorScheme = '';
+    const style = document.documentElement.style;
+    for (const property of [
+      '--bona-color-primary',
+      '--bona-color-primary-container',
+      '--bona-color-on-primary-container',
+      '--mat-sys-primary-container',
+      '--mat-sys-on-primary-container',
+      '--mat-sys-secondary-container',
+      '--mat-sys-tertiary',
+      '--mat-sys-surface',
+      '--mat-sys-surface-container-lowest',
+      '--mat-sys-surface-container',
+      '--mat-sys-on-surface',
+      '--mat-sys-on-surface-variant',
+      '--bona-font-heading',
+      '--bona-font-body',
+      '--bona-font-family',
+    ]) {
+      style.removeProperty(property);
+    }
+    style.colorScheme = '';
   });
 
   it('applies studio colors and document title', async () => {
@@ -37,6 +53,53 @@ describe('BrandThemeService', () => {
     );
     expect(TestBed.inject(Title).getTitle()).toBe('Norte');
     expect(theme.studioName()).toBe('Norte');
+  });
+
+  it('applies the primary container and surface colors with readable contrast', async () => {
+    api.getBranding.and.returnValue(
+      of({
+        ...MOCK_BRANDING,
+        primaryHex: '#112233',
+        primaryContainerHex: '#ddeeff',
+        surfaceHex: '#faf7f2',
+      }),
+    );
+    const theme = TestBed.inject(BrandThemeService);
+    await theme.load();
+
+    const style = document.documentElement.style;
+    expect(style.getPropertyValue('--mat-sys-primary-container').trim()).toBe('#ddeeff');
+    expect(style.getPropertyValue('--mat-sys-on-primary-container').trim()).toBe('#1c1917');
+    expect(style.getPropertyValue('--bona-color-primary-container').trim()).toBe('#ddeeff');
+    expect(style.getPropertyValue('--mat-sys-surface').trim()).toBe('#faf7f2');
+    expect(style.getPropertyValue('--mat-sys-surface-container-lowest').trim()).toContain(
+      'color-mix',
+    );
+    expect(style.getPropertyValue('--mat-sys-on-surface').trim()).toBe('#1c1917');
+  });
+
+  it('applies the dark palette when the resolved scheme is dark', async () => {
+    api.getBranding.and.returnValue(
+      of({
+        ...MOCK_BRANDING,
+        colorScheme: 'dark',
+        primaryHex: '#112233',
+        primaryHexDark: '#445566',
+        primaryContainerHexDark: '#ddeeff',
+        accentHexDark: '#ff8800',
+        surfaceHexDark: '#101010',
+      }),
+    );
+    const theme = TestBed.inject(BrandThemeService);
+    await theme.load();
+
+    const style = document.documentElement.style;
+    expect(style.getPropertyValue('--mat-sys-primary').trim()).toBe('#445566');
+    expect(style.getPropertyValue('--mat-sys-primary-container').trim()).toBe('#ddeeff');
+    expect(style.getPropertyValue('--mat-sys-secondary-container').trim()).toBe('#ddeeff');
+    expect(style.getPropertyValue('--mat-sys-tertiary').trim()).toBe('#ff8800');
+    expect(style.getPropertyValue('--mat-sys-surface').trim()).toBe('#101010');
+    expect(style.getPropertyValue('--mat-sys-on-surface').trim()).toBe('#f4f4f5');
   });
 
   it('applies the selected heading and body fonts', async () => {
@@ -60,6 +123,37 @@ describe('BrandThemeService', () => {
     await theme.load();
 
     expect(theme.markHref()).toBe(apiAssetUrl('/uploads/branding/favicon.svg'));
+  });
+
+  it('uses the night favicon in dark mode', async () => {
+    api.getBranding.and.returnValue(
+      of({
+        ...MOCK_BRANDING,
+        colorScheme: 'dark',
+        faviconUrl: '/uploads/branding/favicon-day.svg',
+        faviconDarkUrl: '/uploads/branding/favicon-night.svg',
+      }),
+    );
+    const theme = TestBed.inject(BrandThemeService);
+    await theme.load();
+
+    expect(theme.faviconHref()).toBe(apiAssetUrl('/uploads/branding/favicon-night.svg'));
+    expect(theme.markHref()).toBe(apiAssetUrl('/uploads/branding/favicon-night.svg'));
+  });
+
+  it('falls back to the day favicon in dark mode when there is no night favicon', async () => {
+    api.getBranding.and.returnValue(
+      of({
+        ...MOCK_BRANDING,
+        colorScheme: 'dark',
+        faviconUrl: '/uploads/branding/favicon-day.svg',
+        faviconDarkUrl: null,
+      }),
+    );
+    const theme = TestBed.inject(BrandThemeService);
+    await theme.load();
+
+    expect(theme.faviconHref()).toBe(apiAssetUrl('/uploads/branding/favicon-day.svg'));
   });
 
   it('uses the night logo in dark mode', async () => {

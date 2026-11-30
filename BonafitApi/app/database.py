@@ -199,6 +199,21 @@ def _ensure_branding_schema(engine: Engine) -> None:
     statements: list[str] = []
     if "logo_dark_path" not in columns:
         statements.append("ALTER TABLE branding ADD COLUMN logo_dark_path VARCHAR(500)")
+    if "favicon_dark_path" not in columns:
+        statements.append("ALTER TABLE branding ADD COLUMN favicon_dark_path VARCHAR(500)")
+    if "primary_container_hex" not in columns:
+        statements.append(
+            "ALTER TABLE branding ADD COLUMN primary_container_hex VARCHAR(7) "
+            "NOT NULL DEFAULT '#c2d7d3'"
+        )
+    for column in (
+        "primary_hex_dark",
+        "primary_container_hex_dark",
+        "accent_hex_dark",
+        "surface_hex_dark",
+    ):
+        if column not in columns:
+            statements.append(f"ALTER TABLE branding ADD COLUMN {column} VARCHAR(7)")
     if "heading_font" not in columns:
         statements.append(
             "ALTER TABLE branding ADD COLUMN heading_font VARCHAR(40) NOT NULL DEFAULT 'inter'"

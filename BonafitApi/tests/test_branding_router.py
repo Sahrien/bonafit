@@ -10,14 +10,20 @@ BRANDING = BrandingOut(
     studioName="Bonafit",
     slogan="Wellness & Longevity",
     primaryHex="#0f766e",
+    primaryHexDark="#5eead4",
+    primaryContainerHex="#c2d7d3",
+    primaryContainerHexDark="#134e4a",
     accentHex="#c2410c",
+    accentHexDark="#fb923c",
     surfaceHex="#f5f3f0",
+    surfaceHexDark="#1c1917",
     colorScheme="light",
     headingFont="inter",
     bodyFont="inter",
     logoUrl=None,
     logoDarkUrl=None,
     faviconUrl=None,
+    faviconDarkUrl=None,
     updatedAt=datetime(2026, 9, 18, tzinfo=UTC),
 )
 
@@ -42,8 +48,13 @@ def test_put_branding_requires_admin() -> None:
                 "studioName": "Norte",
                 "slogan": "Fuerza",
                 "primaryHex": "#112233",
+                "primaryHexDark": "#aabbcc",
+                "primaryContainerHex": "#ddeeff",
+                "primaryContainerHexDark": "#223344",
                 "accentHex": "#aabbcc",
+                "accentHexDark": "#ddeeff",
                 "surfaceHex": "#f5f3f0",
+                "surfaceHexDark": "#101010",
                 "colorScheme": "system",
                 "headingFont": "playfair",
                 "bodyFont": "manrope",
@@ -55,6 +66,8 @@ def test_put_branding_requires_admin() -> None:
     payload = branding.update_branding.call_args.args[0]
     assert isinstance(payload, BrandingWrite)
     assert payload.studioName == "Norte"
+    assert payload.primaryContainerHex == "#ddeeff"
+    assert payload.surfaceHexDark == "#101010"
 
 
 def test_put_typography_requires_admin() -> None:
@@ -136,3 +149,30 @@ def test_delete_favicon() -> None:
     assert response.status_code == 200
     assert response.json()["faviconUrl"] is None
     branding.delete_asset.assert_called_once_with("favicon")
+
+
+def test_upload_dark_favicon() -> None:
+    branding = mock.Mock(spec=BrandingService)
+    branding.save_asset.return_value = BRANDING.model_copy(
+        update={"faviconDarkUrl": "/uploads/branding/favicon-dark.png"}
+    )
+    with api(branding=branding) as http:
+        response = http.post(
+            "/branding/favicon-dark",
+            files={"file": ("favicon-dark.png", b"png-bytes", "image/png")},
+            headers=AUTH,
+        )
+    assert response.status_code == 200
+    assert response.json()["faviconDarkUrl"] == "/uploads/branding/favicon-dark.png"
+    branding.save_asset.assert_called_once()
+    assert branding.save_asset.call_args.args[0] == "faviconDark"
+
+
+def test_delete_dark_favicon() -> None:
+    branding = mock.Mock(spec=BrandingService)
+    branding.delete_asset.return_value = BRANDING
+    with api(branding=branding) as http:
+        response = http.delete("/branding/favicon-dark", headers=AUTH)
+    assert response.status_code == 200
+    assert response.json()["faviconDarkUrl"] is None
+    branding.delete_asset.assert_called_once_with("faviconDark")

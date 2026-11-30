@@ -45,6 +45,14 @@ export class BrandingApiService implements BrandingApi {
     return this.http.delete<BrandingDto>(apiUrl(API_PATHS.brandingFavicon));
   }
 
+  uploadFaviconDark(file: File): Observable<BrandingDto> {
+    return this.uploadAsset(API_PATHS.brandingFaviconDark, file);
+  }
+
+  deleteFaviconDark(): Observable<BrandingDto> {
+    return this.http.delete<BrandingDto>(apiUrl(API_PATHS.brandingFaviconDark));
+  }
+
   private uploadAsset(path: string, file: File): Observable<BrandingDto> {
     const body = new FormData();
     body.append('file', file, file.name);

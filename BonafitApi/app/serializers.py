@@ -185,14 +185,22 @@ def branding_out(row: Branding) -> BrandingOut:
         studioName=row.studio_name,
         slogan=row.slogan,
         primaryHex=row.primary_hex,
+        primaryHexDark=row.primary_hex_dark or row.primary_hex,
+        primaryContainerHex=row.primary_container_hex,
+        primaryContainerHexDark=(
+            row.primary_container_hex_dark or row.primary_container_hex
+        ),
         accentHex=row.accent_hex,
+        accentHexDark=row.accent_hex_dark or row.accent_hex,
         surfaceHex=row.surface_hex,
+        surfaceHexDark=row.surface_hex_dark or "#1c1917",
         colorScheme=row.color_scheme,  # type: ignore[arg-type]
         headingFont=row.heading_font,  # type: ignore[arg-type]
         bodyFont=row.body_font,  # type: ignore[arg-type]
         logoUrl=_public_upload_url(row.logo_path),
         logoDarkUrl=_public_upload_url(row.logo_dark_path),
         faviconUrl=_public_upload_url(row.favicon_path),
+        faviconDarkUrl=_public_upload_url(row.favicon_dark_path),
         updatedAt=row.updated_at,
     )
 

@@ -30,8 +30,13 @@ describe('BrandingApiService', () => {
       studioName: 'Norte',
       slogan: 'Fuerza',
       primaryHex: '#112233',
+      primaryHexDark: '#aabbcc',
+      primaryContainerHex: '#ddeeff',
+      primaryContainerHexDark: '#223344',
       accentHex: '#aabbcc',
+      accentHexDark: '#ddeeff',
       surfaceHex: '#f5f3f0',
+      surfaceHexDark: '#101010',
       colorScheme: 'dark' as const,
       headingFont: 'montserrat' as const,
       bodyFont: 'inter' as const,
@@ -86,5 +91,22 @@ describe('BrandingApiService', () => {
     const pending = firstValueFrom(api.deleteFavicon());
     http.expectOne({ method: 'DELETE', url: apiUrl(API_PATHS.brandingFavicon) }).flush(MOCK_BRANDING);
     expect((await pending).faviconUrl).toBeNull();
+  });
+
+  it('POST /branding/favicon-dark', async () => {
+    const file = new File(['png'], 'favicon-dark.png', { type: 'image/png' });
+    const pending = firstValueFrom(api.uploadFaviconDark(file));
+    const req = http.expectOne({ method: 'POST', url: apiUrl(API_PATHS.brandingFaviconDark) });
+    expect(req.request.body instanceof FormData).toBeTrue();
+    req.flush({ ...MOCK_BRANDING, faviconDarkUrl: '/uploads/branding/favicon-dark.png' });
+    expect((await pending).faviconDarkUrl).toBe('/uploads/branding/favicon-dark.png');
+  });
+
+  it('DELETE /branding/favicon-dark', async () => {
+    const pending = firstValueFrom(api.deleteFaviconDark());
+    http
+      .expectOne({ method: 'DELETE', url: apiUrl(API_PATHS.brandingFaviconDark) })
+      .flush(MOCK_BRANDING);
+    expect((await pending).faviconDarkUrl).toBeNull();
   });
 });

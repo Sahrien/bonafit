@@ -15,7 +15,7 @@ describe('BonaShellAppComponent', () => {
         provideRouter([
           { path: 'admin/calendar', component: BonaShellAppComponent },
           { path: 'admin/clients', component: BonaShellAppComponent },
-          { path: 'admin/ajustes', component: BonaShellAppComponent },
+          { path: 'admin/settings', component: BonaShellAppComponent },
         ]),
       ],
     }).compileComponents();
@@ -30,7 +30,7 @@ describe('BonaShellAppComponent', () => {
       { id: 'clients', label: 'Clientes', link: '/admin/clients', icon: 'groups' },
     ]);
     fixture.componentRef.setInput('menuItems', [
-      { id: 'settings', label: 'Ajustes', link: '/admin/ajustes' },
+      { id: 'settings', label: 'Ajustes', link: '/admin/settings' },
     ]);
     fixture.detectChanges();
   });
