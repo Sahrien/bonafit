@@ -260,6 +260,18 @@ class ClientCouponWrite(BaseModel):
         return self
 
 
+class ClientCouponBulkWrite(ClientCouponWrite):
+    """Assign the same coupon to some clients, or to every client when omitted."""
+
+    clientIds: list[str] | None = None
+
+    @model_validator(mode="after")
+    def valid_client_ids(self) -> Self:
+        if self.clientIds is not None and not self.clientIds:
+            raise ValueError("select at least one client")
+        return self
+
+
 class SessionBalanceOut(BaseModel):
     model_config = camel_config()
     serviceId: str

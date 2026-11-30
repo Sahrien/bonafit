@@ -4,6 +4,7 @@ from fastapi import APIRouter, Response, status
 from app.schemas import (
     ClientBonoOut,
     ClientBonoPatch,
+    ClientCouponBulkWrite,
     ClientCouponOut,
     ClientCouponWrite,
     ClientOut,
@@ -142,6 +143,42 @@ def create_coupon(
 @inject
 def delete_coupon(
     client_id: str,
+    coupon_id: str,
+    client_service: ClientSvc,
+    auth_service: AuthSvc,
+    authorization: AuthorizationHeader = None,
+) -> Response:
+    auth_service.require_admin(authorization)
+    client_service.delete_coupon(coupon_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/coupons", response_model=list[ClientCouponOut])
+@inject
+def list_all_coupons(
+    client_service: ClientSvc,
+    auth_service: AuthSvc,
+    authorization: AuthorizationHeader = None,
+) -> list[ClientCouponOut]:
+    auth_service.require_admin(authorization)
+    return client_service.list_all_coupons()
+
+
+@router.post("/coupons", response_model=list[ClientCouponOut])
+@inject
+def create_coupons(
+    payload: ClientCouponBulkWrite,
+    client_service: ClientSvc,
+    auth_service: AuthSvc,
+    authorization: AuthorizationHeader = None,
+) -> list[ClientCouponOut]:
+    auth_service.require_admin(authorization)
+    return client_service.create_coupons(payload)
+
+
+@router.delete("/coupons/{coupon_id}", status_code=status.HTTP_204_NO_CONTENT)
+@inject
+def delete_coupon_by_id(
     coupon_id: str,
     client_service: ClientSvc,
     auth_service: AuthSvc,

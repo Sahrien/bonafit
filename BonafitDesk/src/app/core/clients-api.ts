@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { ClientBonoDto, ClientBonoPatchDto, ContractBonoDto } from '../models/client-bono.dto';
-import { ClientCouponDto, ClientCouponWriteDto } from '../models/client-coupon.dto';
+import { ClientCouponBulkWriteDto, ClientCouponDto, ClientCouponWriteDto } from '../models/client-coupon.dto';
 import { ClientDto, ClientWriteDto } from '../models/client.dto';
 
 export interface ClientsApi {
@@ -14,6 +14,9 @@ export interface ClientsApi {
   updateClientBono(id: string, payload: ClientBonoPatchDto): Observable<ClientBonoDto>;
   deleteClientBono(id: string): Observable<void>;
   getCoupons(clientId: string): Observable<ClientCouponDto[]>;
+  getAllCoupons(): Observable<ClientCouponDto[]>;
   createCoupon(clientId: string, payload: ClientCouponWriteDto): Observable<ClientCouponDto>;
+  createCoupons(payload: ClientCouponBulkWriteDto): Observable<ClientCouponDto[]>;
   deleteCoupon(clientId: string, couponId: string): Observable<void>;
+  deleteCouponById(couponId: string): Observable<void>;
 }

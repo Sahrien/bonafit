@@ -105,6 +105,36 @@ def test_delete_client_bono() -> None:
     clients.delete_client_bono.assert_called_once_with("cb-1")
 
 
+def test_list_all_coupons() -> None:
+    clients = mock.Mock(spec=ClientService)
+    clients.list_all_coupons.return_value = []
+    with api(clients=clients) as http:
+        response = http.get("/coupons", headers=AUTH)
+    assert response.status_code == 200
+    clients.list_all_coupons.assert_called_once()
+
+
+def test_create_coupons() -> None:
+    clients = mock.Mock(spec=ClientService)
+    clients.create_coupons.return_value = []
+    with api(clients=clients) as http:
+        response = http.post(
+            "/coupons",
+            json={"kind": "percent", "value": 10, "clientIds": ["client-1"]},
+            headers=AUTH,
+        )
+    assert response.status_code == 200
+    clients.create_coupons.assert_called_once()
+
+
+def test_delete_coupon_by_id() -> None:
+    clients = mock.Mock(spec=ClientService)
+    with api(clients=clients) as http:
+        response = http.delete("/coupons/coupon-1", headers=AUTH)
+    assert response.status_code == 204
+    clients.delete_coupon.assert_called_once_with("coupon-1")
+
+
 def test_clients_unauthorized_without_token() -> None:
     response = TestClient(app).get("/clients")
     assert response.status_code == 401

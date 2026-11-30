@@ -30,6 +30,11 @@ export const ADMIN_ROUTES: Routes = [
       import('../services/services.component').then((m) => m.ServicesComponent),
   },
   {
+    path: 'cupones',
+    loadComponent: () =>
+      import('../coupons/coupons.component').then((m) => m.CouponsComponent),
+  },
+  {
     path: 'forms',
     loadComponent: () =>
       import('../forms/forms.component').then((m) => m.FormsComponent),

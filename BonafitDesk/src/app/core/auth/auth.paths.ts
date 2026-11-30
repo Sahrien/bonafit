@@ -10,6 +10,7 @@ export const AUTH_PATHS = {
   adminTasks: '/admin/tareas',
   adminAccounting: '/admin/contabilidad',
   adminClients: '/admin/clients',
+  adminCoupons: '/admin/cupones',
   adminSettings: '/admin/ajustes',
   client: '/app',
   clientHome: '/app/agenda',

@@ -33,6 +33,7 @@ export class AdminShellComponent {
     { id: 'schedules', label: this.literals.schedules, link: AUTH_PATHS.adminSchedules, icon: 'schedule' },
     { id: 'clients', label: this.literals.clients, link: '/admin/clients', icon: 'groups' },
     { id: 'services', label: this.literals.services, link: '/admin/services', icon: 'spa' },
+    { id: 'coupons', label: this.literals.coupons, link: AUTH_PATHS.adminCoupons, icon: 'sell' },
     { id: 'forms', label: this.literals.forms, link: '/admin/forms', icon: 'assignment' },
     { id: 'tasks', label: this.literals.tasks, link: AUTH_PATHS.adminTasks, icon: 'checklist' },
     { id: 'stats', label: this.literals.stats, link: AUTH_PATHS.adminStats, icon: 'insights' },

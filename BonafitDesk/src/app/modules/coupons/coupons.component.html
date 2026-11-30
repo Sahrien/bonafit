@@ -1,0 +1,55 @@
+<app-bona-page [title]="literals.title" [subtitle]="literals.subtitle" [loading]="loading()">
+  @if (!formOpen()) {
+    <app-bona-button bonaPageActions [text]="literals.newCoupon" (action)="onCreate()" />
+  }
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__search">
+      <app-bona-input-text-field
+        [label]="literals.search"
+        [placeholder]="literals.searchPlaceholder"
+        [value]="search()"
+        (valueChange)="onSearch($event)" />
+    </div>
+    <app-bona-field
+      class="page-toolbar__sort"
+      [definition]="statusField()"
+      [value]="status()"
+      (valueChange)="onStatus($event)" />
+  </div>
+
+  <app-bona-grid
+    [data]="rows()"
+    [columns]="columns()"
+    [actions]="actions()"
+    [pageSize]="12"
+    [emptyTitle]="literals.title"
+    [emptyMessage]="literals.empty"
+    [emptyFilteredMessage]="literals.emptyFiltered"
+    [emptyActionLabel]="literals.newCoupon"
+    (emptyAction)="onCreate()"
+    (action)="onAction($event)" />
+
+  @if (formOpen()) {
+    <section class="page-section page-section--save" [attr.aria-label]="literals.newCoupon">
+      <h2>{{ literals.newCoupon }}</h2>
+      <div class="page-section__form">
+        <app-bona-form
+          [fields]="formFields()"
+          [value]="form()"
+          [columns]="2"
+          [showSubmit]="false"
+          actionsAlign="start"
+          (valueChange)="onFormChange($event)"
+          (submitted)="onSubmit($event)" />
+      </div>
+      <div class="page-section__save">
+        <app-bona-button
+          [text]="literals.close"
+          variant="secondary"
+          (action)="onCancel()" />
+        <app-bona-button [text]="literals.assign" (action)="onSubmit(form())" />
+      </div>
+    </section>
+  }
+</app-bona-page>

@@ -1,11 +1,18 @@
 from datetime import date
 
 import pytest
+from pydantic import ValidationError
 
 from app.database import Database
 from app.errors import BusinessError, ForbiddenError, NotFoundError
 from app.models import Appointment, Bono
-from app.schemas import ClientBonoPatch, ClientCouponWrite, ClientWrite, ContractBono
+from app.schemas import (
+    ClientBonoPatch,
+    ClientCouponBulkWrite,
+    ClientCouponWrite,
+    ClientWrite,
+    ContractBono,
+)
 from app.services.clients import ClientService
 from tests.factories import (
     add_appointment,
@@ -277,6 +284,39 @@ def test_delete_client(client_service: ClientService, db: Database, password_has
     client_service.delete_client("client-1")
     with pytest.raises(NotFoundError):
         client_service.get_client("client-1", admin_user())
+
+
+def test_create_coupons_for_selected_clients(client_service: ClientService, db: Database) -> None:
+    add_client(db)
+    add_client(db, id="client-2", email="client2@example.com")
+    created = client_service.create_coupons(
+        ClientCouponBulkWrite(kind="percent", value=10, clientIds=["client-1", "client-2"])
+    )
+    assert {row.clientId for row in created} == {"client-1", "client-2"}
+    assert len(client_service.list_all_coupons()) == 2
+
+
+def test_create_coupons_for_all_clients(client_service: ClientService, db: Database) -> None:
+    add_client(db)
+    add_client(db, id="client-2", email="client2@example.com")
+    created = client_service.create_coupons(ClientCouponBulkWrite(kind="amount", value=5))
+    assert len(created) == 2
+    assert len(client_service.list_all_coupons()) == 2
+
+
+def test_create_coupons_rejects_unknown_client(
+    client_service: ClientService, db: Database
+) -> None:
+    add_client(db)
+    with pytest.raises(NotFoundError):
+        client_service.create_coupons(
+            ClientCouponBulkWrite(kind="percent", value=10, clientIds=["missing"])
+        )
+
+
+def test_coupon_bulk_rejects_empty_client_list() -> None:
+    with pytest.raises(ValidationError):
+        ClientCouponBulkWrite(kind="percent", value=10, clientIds=[])
 
 
 def test_contract_applies_sale_and_coupon(client_service: ClientService, db: Database) -> None:

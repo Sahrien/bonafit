@@ -14,6 +14,7 @@ from app.roles import UserRole
 from app.schemas import (
     ClientBonoOut,
     ClientBonoPatch,
+    ClientCouponBulkWrite,
     ClientCouponOut,
     ClientCouponWrite,
     ClientOut,
@@ -240,10 +241,7 @@ class ClientService:
     def create_coupon(self, client_id: str, payload: ClientCouponWrite) -> ClientCouponOut:
         with self._session_factory() as db:
             _client_or_404(db, client_id)
-            if payload.serviceId and db.get(Service, payload.serviceId) is None:
-                raise NotFoundError("service", payload.serviceId)
-            if payload.bonoId and db.get(Bono, payload.bonoId) is None:
-                raise NotFoundError("bono", payload.bonoId)
+            _assert_coupon_target(db, payload)
             row = ClientCoupon(
                 client_id=client_id,
                 kind=payload.kind,
@@ -254,6 +252,31 @@ class ClientService:
             db.add(row)
             db.flush()
             return client_coupon_out(row)
+
+    def list_all_coupons(self) -> list[ClientCouponOut]:
+        with self._session_factory() as db:
+            rows = db.scalars(
+                select(ClientCoupon).order_by(ClientCoupon.client_id, ClientCoupon.id)
+            ).all()
+            return [client_coupon_out(row) for row in rows]
+
+    def create_coupons(self, payload: ClientCouponBulkWrite) -> list[ClientCouponOut]:
+        with self._session_factory() as db:
+            _assert_coupon_target(db, payload)
+            client_ids = _target_client_ids(db, payload.clientIds)
+            rows = [
+                ClientCoupon(
+                    client_id=client_id,
+                    kind=payload.kind,
+                    value=payload.value,
+                    service_id=payload.serviceId,
+                    bono_id=payload.bonoId,
+                )
+                for client_id in client_ids
+            ]
+            db.add_all(rows)
+            db.flush()
+            return [client_coupon_out(row) for row in rows]
 
     def delete_coupon(self, coupon_id: str) -> None:
         with self._session_factory() as db:
@@ -294,6 +317,24 @@ class ClientService:
                 .values(client_bono_id=None)
             )
             db.delete(row)
+
+
+def _assert_coupon_target(db: Session, payload: ClientCouponWrite) -> None:
+    if payload.serviceId and db.get(Service, payload.serviceId) is None:
+        raise NotFoundError("service", payload.serviceId)
+    if payload.bonoId and db.get(Bono, payload.bonoId) is None:
+        raise NotFoundError("bono", payload.bonoId)
+
+
+def _target_client_ids(db: Session, client_ids: list[str] | None) -> list[str]:
+    if client_ids is None:
+        return list(db.scalars(select(Client.id).order_by(Client.id)).all())
+    unique = list(dict.fromkeys(client_ids))
+    found = set(db.scalars(select(Client.id).where(Client.id.in_(unique))).all())
+    missing = [client_id for client_id in unique if client_id not in found]
+    if missing:
+        raise NotFoundError("client", missing[0])
+    return unique
 
 
 def _client_or_404(db: Session, client_id: str) -> Client:
